@@ -1,6 +1,6 @@
 # ===== 專案變數 =====
 BINARY_NAME=myapp
-MAIN_PATH=./cmd/server/main.go
+MAIN_PATH=./cmd/rpg/main.go
 IMAGE_NAME=my-go-app-dev
 
 # Docker 執行命令共用參數
