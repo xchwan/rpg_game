@@ -5,6 +5,8 @@ import (
 )
 
 func main() {
-
-	fmt.Println("Welcome to RPG_game")
+	// cfg := parser.Parse(os.Stdin)
+	// game := builder.BuildGame(cfg)
+	// result := game.Run()
+	// output.Print(result)
 }

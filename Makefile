@@ -34,6 +34,9 @@ run:
 	@echo "透過 Docker 執行程式..."
 	$(DOCKER_RUN) ./$(BINARY_NAME)
 
+test-golden:
+	@echo "執行 golden tests..."
+	$(DOCKER_RUN) go test ./tests -v
 # ===== 檢查與測試 (Check & Testing) =====
 
 staticcheck:
