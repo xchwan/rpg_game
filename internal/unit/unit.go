@@ -1,7 +1,9 @@
 package unit
 
-import "github.com/xchwan/rpg_game/internal/unit/state"
-
+import (
+	"github.com/xchwan/rpg_game/internal/unit/state"
+	"github.com/xchwan/rpg_game/internal/parser"
+)
 type Unit struct {
 	Name   string
 	HP     int
@@ -11,12 +13,13 @@ type Unit struct {
 	State  state.State
 }
 
-func NewUnit(name string, hp int, mp int, str int) *Unit {
+func NewUnit(cfg parser.UnitConfig) *Unit {
 	return &Unit{
-		Name: name,
-		HP:   hp,
-		MP:   mp,
-		STR:  str,
+		Name: cfg.Name,
+		HP:   cfg.HP,
+		MP:   cfg.MP,
+		STR:  cfg.STR,
+		Skills: cfg.Skills,
 		State: state.State{
 			StateName: "Normal",
 		},

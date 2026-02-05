@@ -10,9 +10,9 @@ import (
 func Parse(r io.Reader) GameConfig {
 	scanner := bufio.NewScanner(r)
 
-	var troops []TroopConfig
-	var current *TroopConfig
+	var Troop1, Troop2 []UnitConfig
 	var inputs []int
+	var current *[]UnitConfig
 
 	for scanner.Scan() {
 		line := strings.TrimSpace(scanner.Text())
@@ -21,33 +21,45 @@ func Parse(r io.Reader) GameConfig {
 		}
 
 		switch {
-		case strings.HasPrefix(line, "#軍隊") && strings.HasSuffix(line, "開始"):
-			current = &TroopConfig{}
+		case strings.HasPrefix(line, "#軍隊1") && strings.HasSuffix(line, "開始"):
+			current = &Troop1
+
+		case strings.HasPrefix(line, "#軍隊2") && strings.HasSuffix(line, "開始"):
+			current = &Troop2
 
 		case strings.HasPrefix(line, "#軍隊") && strings.HasSuffix(line, "結束"):
-			troops = append(troops, *current)
 			current = nil
 
 		case current != nil:
 			fields := strings.Fields(line)
-			unit := UnitConfig{
-				Name: fields[0],
+			if len(fields) < 4 {
+				continue
 			}
-			unit.HP, _ = strconv.Atoi(fields[1])
-			unit.MP, _ = strconv.Atoi(fields[2])
-			unit.STR, _ = strconv.Atoi(fields[3])
-			unit.Skills = fields[4:]
-			current.Units = append(current.Units, unit)
+
+			hp, _ := strconv.Atoi(fields[1])
+			mp, _ := strconv.Atoi(fields[2])
+			str, _ := strconv.Atoi(fields[3])
+
+			unit := UnitConfig{
+				Name:   fields[0],
+				HP:     hp,
+				MP:     mp,
+				STR:    str,
+				Skills: fields[4:],
+			}
+			*current = append(*current, unit)
 
 		default:
 			// 行動輸入
-			v, _ := strconv.Atoi(line)
-			inputs = append(inputs, v)
+			if v, err := strconv.Atoi(line); err == nil {
+				inputs = append(inputs, v)
+			}
 		}
 	}
 
 	return GameConfig{
-		Troops: troops,
+		Troop1:  Troop1,
+		Troop2:  Troop2,
 		Inputs: inputs,
 	}
 }

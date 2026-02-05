@@ -6,5 +6,5 @@ import (
 )
 
 func BuildGame(cfg parser.GameConfig) *game.Game {
-	return game.New(cfg)
+	return game.NewGame(cfg)
 }

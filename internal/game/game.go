@@ -1,17 +1,27 @@
 package game
 
-import "github.com/xchwan/rpg_game/internal/parser"
+import (
+	"bytes"
+
+	"github.com/xchwan/rpg_game/internal/battle"
+	"github.com/xchwan/rpg_game/internal/parser"
+)
 
 type Game struct {
 	cfg parser.GameConfig
+	battle *battle.Battle
+	output bytes.Buffer
 }
 
-func New(cfg parser.GameConfig) *Game {
-	return &Game{cfg: cfg}
+func NewGame(cfg parser.GameConfig) *Game {
+	b := battle.NewBattle(cfg.Troop1, cfg.Troop2, cfg.Inputs)
+	return &Game{
+		cfg: cfg,
+		battle: b,
+	}
 }
 
 // 之後你會換成真正 battle 邏輯
 func (g *Game) Run() string {
-	// ⚠️ 這裡先回傳固定內容，確保 test pipeline 通
-	return `你獲勝了！`
+	return g.battle.Run(g.cfg.Inputs) //待修改
 }

@@ -8,11 +8,8 @@ type UnitConfig struct {
 	Skills []string
 }
 
-type TroopConfig struct {
-	Units []UnitConfig
-}
-
 type GameConfig struct {
-	Troops []TroopConfig
+	Troop1 []UnitConfig
+	Troop2 []UnitConfig
 	Inputs []int
 }
