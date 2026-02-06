@@ -98,10 +98,8 @@ func PrintActions(out io.Writer, Actor Actor) {
 }
 
 //對..造成傷害
-func PrintDamage(out io.Writer, Actors Actor, DamageActors []Actor, damage int) {
-	for _, a := range DamageActors {
-		fmt.Fprintf(out, " [%d]%s 對 [%d]%s 造成 %d 點傷害", Actor.GetTroopID(), Actor.GetName(), a.GetTroopID(), a.GetName(), damage)
-	}
+func PrintDamage(out io.Writer, Actor Actor, DamageActor Actor, damage int) {
+	fmt.Fprintf(out, " [%d]%s 對 [%d]%s 造成 %d 點傷害", Actor.GetTroopID(), Actor.GetName(), a.GetTroopID(), a.GetName(), damage)
 }
 
 type BaseHandler struct {

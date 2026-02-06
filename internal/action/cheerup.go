@@ -16,6 +16,7 @@ func (h *CheerUpHandler) Handle(ctx *Context) bool {
 	}
 
 	target := ctx.Battle.SelectAlly(ctx.Actor, 3)
+	ctx.Actor.SetMP(ctx.Actor.GetMP()-100)
 
 	fmt.Fprintf(ctx.Battle.GetOut(), "[%d]%s 對 ", ctx.Actor.GetTroopID(), ctx.Actor.GetName())
 	PrintTargets(ctx.Battle.GetOut(), target)
@@ -24,7 +25,6 @@ func (h *CheerUpHandler) Handle(ctx *Context) bool {
 	for _, a := range target {
 		a.SetState(state.CheerUp)
 	}
-	ctx.Actor.SetMP(ctx.Actor.GetMP()-100)
 
 	return true
 }
