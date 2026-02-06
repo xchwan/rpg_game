@@ -4,6 +4,7 @@ import (
 	"github.com/xchwan/rpg_game/internal/action"
 	"github.com/xchwan/rpg_game/internal/parser"
 	"github.com/xchwan/rpg_game/internal/state"
+	"github.com/xchwan/rpg_game/internal/types"
 )
 
 type Unit struct {
@@ -26,7 +27,7 @@ func NewUnit(cfg parser.UnitConfig, troopID int) *Unit {
 		STR:     cfg.STR,
 		Actions: cfg.Actions,
 		State: state.State{
-			Type: state.Normal,
+			Type: types.NormalState,
 		},
 		TroopID: troopID,
 	}

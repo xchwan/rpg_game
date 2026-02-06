@@ -2,6 +2,8 @@ package action
 
 import (
 	"fmt"
+
+	"github.com/xchwan/rpg_game/internal/types"
 )
 
 type WaterballHandler struct {
@@ -9,7 +11,7 @@ type WaterballHandler struct {
 }
 
 func (h *WaterballHandler) Handle(ctx *Context) bool {
-	if ctx.Action.Type != BaseAttack {
+	if ctx.Action.Type != types.Waterball {
 		return h.Pass(ctx)
 	}
 

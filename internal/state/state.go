@@ -1,30 +1,15 @@
 package state
 
-type StateType int
-
-const (
-	Normal StateType = iota
-	Petrochemical
-	Poisoned
-	CheerUp
-)
-
-var stateNames = map[StateType]string{
-	Normal:        "正常",
-	Petrochemical: "石化",
-	Poisoned:      "中毒",
-	CheerUp:       "鼓舞",
-}
-
-func (s StateType) String() string {
-	return stateNames[s]
-}
+import "github.com/xchwan/rpg_game/internal/types"
 
 type State struct {
-	Type StateType
+	Type types.StateType
 }
 
-func (s *State) Set(t StateType) {
+func (s *State) Set(t types.StateType) {
 	s.Type = t
 }
 
+type StateBehavior interface {
+	Set(state types.StateType)
+}

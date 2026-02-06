@@ -3,8 +3,7 @@ package action
 import (
 	"fmt"
 
-	"github.com/xchwan/rpg_game/internal/state"
-
+	"github.com/xchwan/rpg_game/internal/types"
 )
 
 type PoisonHandler struct {
@@ -12,7 +11,7 @@ type PoisonHandler struct {
 }
 
 func (h *PoisonHandler) Handle(ctx *Context) bool {
-	if ctx.Action.Type != BaseAttack {
+	if ctx.Action.Type != types.Poison {
 		return h.Pass(ctx)
 	}
 
@@ -23,7 +22,7 @@ func (h *PoisonHandler) Handle(ctx *Context) bool {
 	PrintTargets(ctx.Battle.GetOut(), target)
 	fmt.Fprintf(ctx.Battle.GetOut(), " 使用了 %s\n", ctx.Action.Type.String())
 
-	target[0].SetState(state.Poisoned)
+	target[0].SetState(types.PoisonedState)
 
 	return true
 }

@@ -2,6 +2,8 @@ package action
 
 import (
 	"fmt"
+
+	"github.com/xchwan/rpg_game/internal/types"
 )
 
 type SummonHandler struct {
@@ -9,7 +11,7 @@ type SummonHandler struct {
 }
 
 func (h *SummonHandler) Handle(ctx *Context) bool {
-	if ctx.Action.Type != BaseAttack {
+	if ctx.Action.Type != types.Summon {
 		return h.Pass(ctx)
 	}
 

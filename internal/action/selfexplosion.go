@@ -2,6 +2,8 @@ package action
 
 import (
 	"fmt"
+
+	"github.com/xchwan/rpg_game/internal/types"
 )
 
 type SelfExplosionHandler struct {
@@ -9,7 +11,7 @@ type SelfExplosionHandler struct {
 }
 
 func (h *SelfExplosionHandler) Handle(ctx *Context) bool {
-	if ctx.Action.Type != BaseAttack {
+	if ctx.Action.Type != types.SelfExplosion {
 		return h.Pass(ctx)
 	}
 

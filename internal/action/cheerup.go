@@ -2,7 +2,8 @@ package action
 
 import (
 	"fmt"
-	"github.com/xchwan/rpg_game/internal/state"
+	"github.com/xchwan/rpg_game/internal/types"
+
 
 )
 
@@ -11,7 +12,7 @@ type CheerUpHandler struct {
 }
 
 func (h *CheerUpHandler) Handle(ctx *Context) bool {
-	if ctx.Action.Type != BaseAttack {
+	if ctx.Action.Type != types.CheerUp {
 		return h.Pass(ctx)
 	}
 
@@ -23,7 +24,7 @@ func (h *CheerUpHandler) Handle(ctx *Context) bool {
 	fmt.Fprintf(ctx.Battle.GetOut(), " 使用了 %s\n", ctx.Action.Type.String())
 	
 	for _, a := range target {
-		a.SetState(state.CheerUp)
+		a.SetState(types.CheerUpState)
 	}
 
 	return true

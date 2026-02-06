@@ -3,7 +3,7 @@ package action
 import (
 	"fmt"
 
-	"github.com/xchwan/rpg_game/internal/state"
+	"github.com/xchwan/rpg_game/internal/types"
 )
 
 type PetrochemicalHandler struct {
@@ -11,7 +11,7 @@ type PetrochemicalHandler struct {
 }
 
 func (h *PetrochemicalHandler) Handle(ctx *Context) bool {
-	if ctx.Action.Type != BaseAttack {
+	if ctx.Action.Type != types.Petrochemical {
 		return h.Pass(ctx)
 	}
 
@@ -22,7 +22,7 @@ func (h *PetrochemicalHandler) Handle(ctx *Context) bool {
 	PrintTargets(ctx.Battle.GetOut(), target)
 	fmt.Fprintf(ctx.Battle.GetOut(), " 使用了 %s\n", ctx.Action.Type.String())
 	
-	target[0].SetState(state.Petrochemical)
+	target[0].SetState(types.PetrochemicalState)
 
 	return true
 }

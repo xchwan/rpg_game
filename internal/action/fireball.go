@@ -2,6 +2,8 @@ package action
 
 import (
 	"fmt"
+
+	"github.com/xchwan/rpg_game/internal/types"
 )
 
 type FireballHandler struct {
@@ -9,7 +11,7 @@ type FireballHandler struct {
 }
 
 func (h *FireballHandler) Handle(ctx *Context) bool {
-	if ctx.Action.Type != BaseAttack {
+	if ctx.Action.Type != types.Fireball {
 		return h.Pass(ctx)
 	}
 	

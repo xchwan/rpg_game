@@ -2,6 +2,8 @@ package action
 
 import (
 	"fmt"
+
+	"github.com/xchwan/rpg_game/internal/types"
 )
 
 type BasicAttackHandler struct {
@@ -9,7 +11,7 @@ type BasicAttackHandler struct {
 }
 
 func (h *BasicAttackHandler) Handle(ctx *Context) bool {
-	if ctx.Action.Type != BaseAttack {
+	if ctx.Action.Type != types.BaseAttack {
 		return h.Pass(ctx)
 	}
 

@@ -3,7 +3,7 @@ package action
 import (
 	"fmt"
 
-	"github.com/xchwan/rpg_game/internal/state"
+	"github.com/xchwan/rpg_game/internal/types"
 )
 
 type OnePunchHandler struct {
@@ -11,7 +11,7 @@ type OnePunchHandler struct {
 }
 
 func (h *OnePunchHandler) Handle(ctx *Context) bool {
-	if ctx.Action.Type != BaseAttack {
+	if ctx.Action.Type != types.OnePunch {
 		return h.Pass(ctx)
 	}
 	target := ctx.Battle.SelectEnemy(ctx.Actor, 1)
@@ -24,16 +24,16 @@ func (h *OnePunchHandler) Handle(ctx *Context) bool {
 	if target[0].GetHP() >= 500 {
 		target[0].SetHP(target[0].GetHP() - 300)
 		PrintDamage(ctx.Battle.GetOut(), ctx.Actor, target[0], 300)
-	}else if target[0].GetState().Type == state.Poisoned || target[0].GetState().Type == state.Petrochemical {
+	}else if target[0].GetState().Type == types.PoisonedState || target[0].GetState().Type == types.PetrochemicalState {
 		for i := 0; i < 3; i++ {
 			target[0].SetHP(target[0].GetHP() - 80)
 			PrintDamage(ctx.Battle.GetOut(), ctx.Actor, target[0], 80)
 		}
-	}else if target[0].GetState().Type == state.CheerUp {
+	}else if target[0].GetState().Type == types.CheerUpState {
 		target[0].SetHP(target[0].GetHP() - 100)
-		target[0].SetState(state.Normal)
+		target[0].SetState(types.NormalState)
 		PrintDamage(ctx.Battle.GetOut(), ctx.Actor, target[0], 100)
-	}else if target[0].GetState().Type == state.Normal {
+	}else if target[0].GetState().Type == types.NormalState {
 		target[0].SetHP(target[0].GetHP() - 100)
 		PrintDamage(ctx.Battle.GetOut(), ctx.Actor, target[0], 100)
 	}

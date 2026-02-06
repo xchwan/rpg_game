@@ -2,6 +2,7 @@ package action
 
 import (
 	"fmt"
+	"github.com/xchwan/rpg_game/internal/types"
 )
 
 type SelfHealingHandler struct {
@@ -9,7 +10,7 @@ type SelfHealingHandler struct {
 }
 
 func (h *SelfHealingHandler) Handle(ctx *Context) bool {
-	if ctx.Action.Type != BaseAttack {
+	if ctx.Action.Type != types.SelfHealing {
 		return h.Pass(ctx)
 	}
 
