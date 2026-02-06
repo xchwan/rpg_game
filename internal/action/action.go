@@ -63,6 +63,7 @@ type BattleContext interface {
 	SelectEnemy(a Actor, count int) []Actor
 	SelectAlly(a Actor, count int) []Actor
 	AllEnemies(a Actor) []Actor
+	AddTroopMember(a Actor)
 	GetOut() io.Writer
 }
 
@@ -99,7 +100,7 @@ func PrintActions(out io.Writer, Actor Actor) {
 
 //對..造成傷害
 func PrintDamage(out io.Writer, Actor Actor, DamageActor Actor, damage int) {
-	fmt.Fprintf(out, " [%d]%s 對 [%d]%s 造成 %d 點傷害", Actor.GetTroopID(), Actor.GetName(), a.GetTroopID(), a.GetName(), damage)
+	fmt.Fprintf(out, " [%d]%s 對 [%d]%s 造成 %d 點傷害", Actor.GetTroopID(), Actor.GetName(), DamageActor.GetTroopID(), DamageActor.GetName(), damage)
 }
 
 type BaseHandler struct {
