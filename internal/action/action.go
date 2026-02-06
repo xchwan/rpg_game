@@ -54,6 +54,7 @@ type Actor interface {
 	SetMP(mp int)
 	GetTroopID() int
 	GetActions() []Action
+	GetState() state.State
 	SetState(state state.StateType)
 	AddCurse(a *Actor)
 }
@@ -76,6 +77,7 @@ type ActionHandler interface {
 	SetNext(next ActionHandler)
 }
 
+//選擇目標/xx對...
 func PrintTargets(out io.Writer, Actors []Actor) {
 	for i, a := range Actors {
 		if i > 0 {
@@ -85,12 +87,20 @@ func PrintTargets(out io.Writer, Actors []Actor) {
 	}
 }
 
+//選擇行動
 func PrintActions(out io.Writer, Actor Actor) {
 	for i, a := range Actor.GetActions() {
 		if i > 0 {
 			fmt.Fprint(out, " ")
 		}
 		fmt.Fprintf(out, "(%d) [%d]%s", i, Actor.GetTroopID(), a.Type.String())
+	}
+}
+
+//對..造成傷害
+func PrintDamage(out io.Writer, Actors Actor, DamageActors []Actor, damage int) {
+	for _, a := range DamageActors {
+		fmt.Fprintf(out, " [%d]%s 對 [%d]%s 造成 %d 點傷害", Actor.GetTroopID(), Actor.GetName(), a.GetTroopID(), a.GetName(), damage)
 	}
 }
 
