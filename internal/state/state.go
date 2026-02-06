@@ -23,3 +23,8 @@ func (s StateType) String() string {
 type State struct {
 	Type StateType
 }
+
+func (s *State) Set(t StateType) {
+	s.Type = t
+}
+

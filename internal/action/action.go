@@ -2,6 +2,9 @@ package action
 
 import (
 	"io"
+	"fmt"
+
+	"github.com/xchwan/rpg_game/internal/state"
 )
 
 type ActionType int
@@ -26,7 +29,7 @@ var actionTypeNames = map[ActionType]string{
 	Fireball:      "火球",
 	SelfHealing:   "自我治療",
 	Petrochemical: "石化",
-	Poison:        "中毒",
+	Poison:        "下毒",
 	Summon:        "召喚",
 	SelfExplosion: "自爆",
 	CheerUp:       "鼓舞",
@@ -47,10 +50,11 @@ type Actor interface {
 	GetHP() int
 	GetMP() int
 	GetSTR() int
-	SetHP(int)
-	SetMP(int)
+	SetHP(hp int)
+	SetMP(mp int)
 	GetTroopID() int
 	GetActions() []Action
+	SetState(state state.StateType)
 }
 
 type BattleContext interface {
@@ -69,6 +73,24 @@ type Context struct {
 type ActionHandler interface {
 	Handle(ctx *Context) bool
 	SetNext(next ActionHandler)
+}
+
+func PrintTargets(out io.Writer, Actors []Actor) {
+	for i, a := range Actors {
+		if i > 0 {
+			fmt.Fprint(out, " ")
+		}
+		fmt.Fprintf(out, "(%d) [%d]%s", i, a.GetTroopID(), a.GetName())
+	}
+}
+
+func PrintActions(out io.Writer, Actor Actor) {
+	for i, a := range Actor.GetActions() {
+		if i > 0 {
+			fmt.Fprint(out, " ")
+		}
+		fmt.Fprintf(out, "(%d) [%d]%s", i, Actor.GetTroopID(), a.Type.String())
+	}
 }
 
 type BaseHandler struct {
