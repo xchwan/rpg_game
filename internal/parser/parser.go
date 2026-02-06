@@ -41,25 +41,31 @@ func Parse(r io.Reader) GameConfig {
 			str, _ := strconv.Atoi(fields[3])
 
 			unit := UnitConfig{
-				Name:   fields[0],
-				HP:     hp,
-				MP:     mp,
-				STR:    str,
-				Skills: fields[4:],
+				Name:    fields[0],
+				HP:      hp,
+				MP:      mp,
+				STR:     str,
+				Actions: fields[4:],
 			}
 			*current = append(*current, unit)
 
 		default:
-			// 行動輸入
-			if v, err := strconv.Atoi(line); err == nil {
+			line = strings.ReplaceAll(line, ",", " ")
+			fields := strings.Fields(line)
+
+			for _, f := range fields {
+				v, err := strconv.Atoi(f)
+				if err != nil {
+					continue
+				}
 				inputs = append(inputs, v)
 			}
 		}
 	}
 
 	return GameConfig{
-		Troop1:  Troop1,
-		Troop2:  Troop2,
+		Troop1: Troop1,
+		Troop2: Troop2,
 		Inputs: inputs,
 	}
 }

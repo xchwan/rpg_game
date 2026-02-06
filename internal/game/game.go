@@ -8,7 +8,7 @@ import (
 )
 
 type Game struct {
-	cfg parser.GameConfig
+	cfg    parser.GameConfig
 	battle *battle.Battle
 	output bytes.Buffer
 }
@@ -16,7 +16,7 @@ type Game struct {
 func NewGame(cfg parser.GameConfig) *Game {
 	b := battle.NewBattle(cfg.Troop1, cfg.Troop2, cfg.Inputs)
 	return &Game{
-		cfg: cfg,
+		cfg:    cfg,
 		battle: b,
 	}
 }

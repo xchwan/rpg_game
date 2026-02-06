@@ -1,11 +1,11 @@
 package parser
 
 type UnitConfig struct {
-	Name   string
-	HP     int
-	MP     int
-	STR    int
-	Skills []string
+	Name    string
+	HP      int
+	MP      int
+	STR     int
+	Actions []string
 }
 
 type GameConfig struct {
