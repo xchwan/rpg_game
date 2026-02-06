@@ -55,6 +55,7 @@ type Actor interface {
 	GetTroopID() int
 	GetActions() []Action
 	SetState(state state.StateType)
+	AddCurse(a *Actor)
 }
 
 type BattleContext interface {

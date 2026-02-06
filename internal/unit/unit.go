@@ -14,6 +14,7 @@ type Unit struct {
 	Actions []action.Action
 	State   state.State
 	Sammon  *Unit
+	Curse   []*Unit
 	TroopID int
 }
 
