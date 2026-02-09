@@ -1,15 +1,19 @@
 package state
 
-import "github.com/xchwan/rpg_game/internal/types"
+import "github.com/xchwan/rpg_game/internal/domain"
 
 type State struct {
-	Type types.StateType
+	Type domain.StateType
+	Remain int
+	Behavior StateBehavior
 }
 
-func (s *State) Set(t types.StateType) {
+func (s *State) Set(t domain.StateType) {
 	s.Type = t
 }
 
 type StateBehavior interface {
-	Set(state types.StateType)
+	BeforeS1(a domain.Actor, b domain.BattleView)
+    CanAct() bool
+    ModifyDamage(e *domain.Effect)
 }

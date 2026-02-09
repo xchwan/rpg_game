@@ -5,31 +5,35 @@ import (
 )
 
 type Actor interface {
+	GetID() int
 	GetName() string
 	GetHP() int
 	GetMP() int
 	GetSTR() int
-	SetHP(hp int)
-	SetMP(mp int)
 	GetTroopID() int
-	AddCurse(a *Actor)
-	ApplyEffect(eff Effect)
 	GetState() StateType
 }
 
 type BattleView interface {
+	ApplyEffect(eff Effect, actor Actor)
+	ApplyEffects(eff Effect, actors []Actor)
 	GetOut() io.Writer
 }
 
 type Effect struct {
 	HPDelta int
 	MPDelta int
-	State StateAdd
-	Curse  *Actor
-	Summon int
+	State *StateAdd
+	Curse  Actor
+	Summon *SammonInfo
 }
 
 type StateAdd struct {
 	Type StateType
 	Remain int
+}
+
+type SammonInfo struct {
+	SammonID int
+	Count int
 }

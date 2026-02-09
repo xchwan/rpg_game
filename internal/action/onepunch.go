@@ -13,33 +13,39 @@ func (h *OnePunchHandler) Handle(ctx *ActionContext) bool {
 		return h.Pass(ctx)
 	}
 
-	ctx.Actor.ApplyEffect(domain.Effect{
+	actorEffect := domain.Effect{
 		MPDelta: -180,
-	})
+	}
+
+	ctx.Battle.ApplyEffect(actorEffect, ctx.Actor)
 
 	for _, t := range ctx.Targets {
 		if t.GetHP() >= 500 {
-			t.ApplyEffect(domain.Effect{
+			targetEffect := domain.Effect{
 				HPDelta: -300,
-			})
+			}
+			ctx.Battle.ApplyEffect(targetEffect, t)
 		} else if t.GetState() == domain.PoisonedState || t.GetState() == domain.PetrochemicalState {
 			for i := 0; i < 3; i++ {
-				t.ApplyEffect(domain.Effect{
+				targetEffect := domain.Effect{
 					HPDelta: -80,
-				})
+				}
+				ctx.Battle.ApplyEffect(targetEffect, t)
 			}
 		} else if t.GetState() == domain.CheerUpState {
-			t.ApplyEffect(domain.Effect{
+			targetEffect := domain.Effect{
 				HPDelta: -100,
-				State: domain.StateAdd{
+				State: &domain.StateAdd{
 					Type:   domain.NormalState,
 					Remain: 0,
 				},
-			})
+			}
+			ctx.Battle.ApplyEffect(targetEffect, t)
 		} else {
-			t.ApplyEffect(domain.Effect{
+			targetEffect :=domain.Effect{
 				HPDelta: -100,
-			})
+			}
+			ctx.Battle.ApplyEffect(targetEffect, t)
 		}
 	}
 

@@ -8,13 +8,14 @@ import (
 )
 
 type Unit struct {
+	ID      int
 	Name    string
 	HP      int
 	MP      int
 	STR     int
 	Actions []action.Action
 	State   state.State
-	Sammon  *Unit
+	Sammon  int
 	Curse   []*Unit
 	TroopID int
 }
@@ -25,18 +26,17 @@ func NewUnit(cfg parser.UnitConfig, troopID int) *Unit {
 		HP:      cfg.HP,
 		MP:      cfg.MP,
 		STR:     cfg.STR,
-		Actions: cfg.Actions,
+		//Actions: cfg.Actions,
 		State: state.State{
-			Type: types.NormalState,
+			Type: domain.NormalState,
 		},
 		TroopID: troopID,
 	}
 }
-
-func (u *Unit) ApplyState(add domain.StateAdd) {
-    
-}
-
-func (u *Unit) ApplyEffect(eff domain.Effect) {
-	
-}
+func (u *Unit) GetID() int {return u.ID}
+func (u *Unit) GetName() string {return u.Name}
+func (u *Unit) GetHP() int {return u.HP}
+func (u *Unit) GetMP() int {return u.MP}
+func (u *Unit) GetSTR() int {return u.STR}
+func (u *Unit) GetTroopID() int {return u.TroopID}
+func (u *Unit) GetState() domain.StateType {return u.State.Type}

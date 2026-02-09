@@ -13,11 +13,15 @@ func (h *SummonHandler) Handle(ctx *ActionContext) bool {
 		return h.Pass(ctx)
 	}
 
-	ctx.Actor.ApplyEffect(domain.Effect{
+	actorEffect :=domain.Effect{
 		MPDelta: -150,
-		Summon: 1,
-	})
+		Summon: &domain.SammonInfo{
+			SammonID: ctx.Actor.GetID(),
+			Count: 1,
+		},
+	}
 
+	ctx.Battle.ApplyEffect(actorEffect, ctx.Actor)
 	// fmt.Fprintf(ctx.Battle.GetOut(), "[%d]%s", ctx.Actor.GetTroopID(), ctx.Actor.GetName())
 	// fmt.Fprintf(ctx.Battle.GetOut(), " 使用了 %s\n", ctx.Action.Type.String())
 	
