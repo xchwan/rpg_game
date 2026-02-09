@@ -10,7 +10,6 @@ type Action struct {
 
 type ActionContext struct {
 	Actor  domain.Actor
-	Targets []domain.Actor
 	Action *Action
 	Battle domain.BattleView
 }

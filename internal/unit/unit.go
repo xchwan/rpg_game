@@ -37,6 +37,14 @@ func (u *Unit) GetID() int {return u.ID}
 func (u *Unit) GetName() string {return u.Name}
 func (u *Unit) GetHP() int {return u.HP}
 func (u *Unit) GetMP() int {return u.MP}
+func (u *Unit) SetHP(hp int) {u.HP = hp}
+func (u *Unit) SetMP(mp int) {u.MP = mp}
 func (u *Unit) GetSTR() int {return u.STR}
 func (u *Unit) GetTroopID() int {return u.TroopID}
 func (u *Unit) GetState() domain.StateType {return u.State.Type}
+func (u *Unit) SetState(stateType domain.StateType, remain int) {u.State = state.State{Type: stateType, Remain: remain}}
+func (u *Unit) SetCurse(curse domain.Actor) {
+	if a, ok := curse.(*Unit); ok {
+		u.Curse = append(u.Curse, a)
+	}
+}

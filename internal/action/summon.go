@@ -17,7 +17,6 @@ func (h *SummonHandler) Handle(ctx *ActionContext) bool {
 		MPDelta: -150,
 		Summon: &domain.SammonInfo{
 			SammonID: ctx.Actor.GetID(),
-			Count: 1,
 		},
 	}
 

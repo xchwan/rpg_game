@@ -14,7 +14,7 @@ func (h *PetrochemicalHandler) Handle(ctx *ActionContext) bool {
 	}
 	
 	targetEffect := domain.Effect{
-		State: &domain.StateAdd{
+		State: &domain.State{
 			Type: domain.PetrochemicalState,
 			Remain: 3,
 		},
@@ -23,7 +23,9 @@ func (h *PetrochemicalHandler) Handle(ctx *ActionContext) bool {
 		MPDelta: -100,
 	}
 
-	ctx.Battle.ApplyEffects(targetEffect, ctx.Targets)
+	target := ctx.Battle.SelectEnemy(ctx.Actor, 1)
+
+	ctx.Battle.ApplyEffects(targetEffect, target)
 	ctx.Battle.ApplyEffect(actorEffect, ctx.Actor)
 	// fmt.Fprintf(ctx.Battle.GetOut(), "[%d]%s 對 ", ctx.Actor.GetTroopID(), ctx.Actor.GetName())
 	// PrintTargets(ctx.Battle.GetOut(), target)

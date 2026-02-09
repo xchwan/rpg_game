@@ -22,7 +22,11 @@ func (h *SelfExplosionHandler) Handle(ctx *ActionContext) bool {
 		MPDelta: 200,
 	}
 
-	ctx.Battle.ApplyEffects(targetEffect, ctx.Targets)
+	enemies := ctx.Battle.AllEnemies(ctx.Actor)
+	allies := ctx.Battle.AllAllies(ctx.Actor)
+
+	ctx.Battle.ApplyEffects(targetEffect, enemies)
+	ctx.Battle.ApplyEffects(targetEffect, allies)
 	ctx.Battle.ApplyEffect(actorEffect, ctx.Actor)
 	// fmt.Fprintf(ctx.Battle.GetOut(), "[%d]%s 對 ", ctx.Actor.GetTroopID(), ctx.Actor.GetName())
 	// PrintTargets(ctx.Battle.GetOut(), target)

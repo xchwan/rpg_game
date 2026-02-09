@@ -19,7 +19,9 @@ func (h *OnePunchHandler) Handle(ctx *ActionContext) bool {
 
 	ctx.Battle.ApplyEffect(actorEffect, ctx.Actor)
 
-	for _, t := range ctx.Targets {
+	target := ctx.Battle.SelectEnemy(ctx.Actor, 1)
+
+	for _, t := range target {
 		if t.GetHP() >= 500 {
 			targetEffect := domain.Effect{
 				HPDelta: -300,
@@ -35,7 +37,7 @@ func (h *OnePunchHandler) Handle(ctx *ActionContext) bool {
 		} else if t.GetState() == domain.CheerUpState {
 			targetEffect := domain.Effect{
 				HPDelta: -100,
-				State: &domain.StateAdd{
+				State: &domain.State{
 					Type:   domain.NormalState,
 					Remain: 0,
 				},

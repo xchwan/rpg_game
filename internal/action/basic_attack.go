@@ -20,7 +20,9 @@ func (h *BasicAttackHandler) Handle(ctx *ActionContext) bool {
 			HPDelta: -ctx.Actor.GetSTR(),
 		}
 
-	ctx.Battle.ApplyEffects(targetEffect, ctx.Targets)
+	target := ctx.Battle.SelectEnemy(ctx.Actor, 1)
+	
+	ctx.Battle.ApplyEffects(targetEffect, target)
 
 	return true
 }
