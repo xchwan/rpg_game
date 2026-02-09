@@ -1,41 +1,50 @@
 package action
 
 import (
-	"fmt"
-
-	"github.com/xchwan/rpg_game/internal/types"
+	"github.com/xchwan/rpg_game/internal/domain"
 )
 
 type OnePunchHandler struct {
 	BaseHandler
 }
 
-func (h *OnePunchHandler) Handle(ctx *Context) bool {
-	if ctx.Action.Type != types.OnePunch {
+func (h *OnePunchHandler) Handle(ctx *ActionContext) bool {
+	if ctx.Action.Type != domain.OnePunch {
 		return h.Pass(ctx)
 	}
-	target := ctx.Battle.SelectEnemy(ctx.Actor, 1)
-	ctx.Actor.SetMP(ctx.Actor.GetMP()-180)
 
-	fmt.Fprintf(ctx.Battle.GetOut(), "[%d]%s 對 ", ctx.Actor.GetTroopID(), ctx.Actor.GetName())
-	PrintTargets(ctx.Battle.GetOut(), target)
-	fmt.Fprintf(ctx.Battle.GetOut(), " 使用了 %s\n", ctx.Action.Type.String())
+	ctx.Actor.ApplyEffect(domain.Effect{
+		MPDelta: -180,
+	})
 
-	if target[0].GetHP() >= 500 {
-		target[0].SetHP(target[0].GetHP() - 300)
-		PrintDamage(ctx.Battle.GetOut(), ctx.Actor, target[0], 300)
-	}else if target[0].GetState().Type == types.PoisonedState || target[0].GetState().Type == types.PetrochemicalState {
-		for i := 0; i < 3; i++ {
-			target[0].SetHP(target[0].GetHP() - 80)
-			PrintDamage(ctx.Battle.GetOut(), ctx.Actor, target[0], 80)
+	for _, t := range ctx.Targets {
+		if t.GetHP() >= 500 {
+			t.ApplyEffect(domain.Effect{
+				HPDelta: -300,
+			})
+		} else if t.GetState() == domain.PoisonedState || t.GetState() == domain.PetrochemicalState {
+			for i := 0; i < 3; i++ {
+				t.ApplyEffect(domain.Effect{
+					HPDelta: -80,
+				})
+			}
+		} else if t.GetState() == domain.CheerUpState {
+			t.ApplyEffect(domain.Effect{
+				HPDelta: -100,
+				State: domain.StateAdd{
+					Type:   domain.NormalState,
+					Remain: 0,
+				},
+			})
+		} else {
+			t.ApplyEffect(domain.Effect{
+				HPDelta: -100,
+			})
 		}
-	}else if target[0].GetState().Type == types.CheerUpState {
-		target[0].SetHP(target[0].GetHP() - 100)
-		target[0].SetState(types.NormalState)
-		PrintDamage(ctx.Battle.GetOut(), ctx.Actor, target[0], 100)
-	}else if target[0].GetState().Type == types.NormalState {
-		target[0].SetHP(target[0].GetHP() - 100)
-		PrintDamage(ctx.Battle.GetOut(), ctx.Actor, target[0], 100)
 	}
+
+	// fmt.Fprintf(ctx.Battle.GetOut(), "[%d]%s 對 ", ctx.Actor.GetTroopID(), ctx.Actor.GetName())
+	// PrintTargets(ctx.Battle.GetOut(), target)
+	// fmt.Fprintf(ctx.Battle.GetOut(), " 使用了 %s\n", ctx.Action.Type.String())
 	return true
 }

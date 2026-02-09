@@ -1,29 +1,33 @@
 package action
 
 import (
-	"fmt"
-
-	"github.com/xchwan/rpg_game/internal/types"
+	"github.com/xchwan/rpg_game/internal/domain"
 )
 
 type WaterballHandler struct {
 	BaseHandler
 }
 
-func (h *WaterballHandler) Handle(ctx *Context) bool {
-	if ctx.Action.Type != types.Waterball {
+func (h *WaterballHandler) Handle(ctx *ActionContext) bool {
+	if ctx.Action.Type != domain.Waterball {
 		return h.Pass(ctx)
 	}
 
-	target := ctx.Battle.SelectEnemy(ctx.Actor, 1)
-	ctx.Actor.SetMP(ctx.Actor.GetMP()-50)
+	for _, t := range ctx.Targets {
+		t.ApplyEffect(domain.Effect{
+			HPDelta: -120,
+		})
+	}
 
-	fmt.Fprintf(ctx.Battle.GetOut(), "[%d]%s 對 ", ctx.Actor.GetTroopID(), ctx.Actor.GetName())
-	PrintTargets(ctx.Battle.GetOut(), target)
-	fmt.Fprintf(ctx.Battle.GetOut(), " 使用了 %s\n", ctx.Action.Type.String())
+	ctx.Actor.ApplyEffect(domain.Effect{
+		MPDelta: -50,
+	})
 
-	target[0].SetHP(target[0].GetHP() - 120)
-	PrintDamage(ctx.Battle.GetOut(), ctx.Actor, target[0], 120)
+	// fmt.Fprintf(ctx.Battle.GetOut(), "[%d]%s 對 ", ctx.Actor.GetTroopID(), ctx.Actor.GetName())
+	// PrintTargets(ctx.Battle.GetOut(), target)
+	// fmt.Fprintf(ctx.Battle.GetOut(), " 使用了 %s\n", ctx.Action.Type.String())
+
+	// PrintDamage(ctx.Battle.GetOut(), ctx.Actor, target[0], 120)
 	
 	return true
 }

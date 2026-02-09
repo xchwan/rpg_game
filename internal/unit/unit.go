@@ -2,9 +2,9 @@ package unit
 
 import (
 	"github.com/xchwan/rpg_game/internal/action"
+	"github.com/xchwan/rpg_game/internal/domain"
 	"github.com/xchwan/rpg_game/internal/parser"
 	"github.com/xchwan/rpg_game/internal/state"
-	"github.com/xchwan/rpg_game/internal/types"
 )
 
 type Unit struct {
@@ -31,4 +31,12 @@ func NewUnit(cfg parser.UnitConfig, troopID int) *Unit {
 		},
 		TroopID: troopID,
 	}
+}
+
+func (u *Unit) ApplyState(add domain.StateAdd) {
+    
+}
+
+func (u *Unit) ApplyEffect(eff domain.Effect) {
+	
 }

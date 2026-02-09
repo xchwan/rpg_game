@@ -1,25 +1,25 @@
 package action
 
 import (
-	"fmt"
-	"github.com/xchwan/rpg_game/internal/types"
+	"github.com/xchwan/rpg_game/internal/domain"
 )
 
 type SelfHealingHandler struct {
 	BaseHandler
 }
 
-func (h *SelfHealingHandler) Handle(ctx *Context) bool {
-	if ctx.Action.Type != types.SelfHealing {
+func (h *SelfHealingHandler) Handle(ctx *ActionContext) bool {
+	if ctx.Action.Type != domain.SelfHealing {
 		return h.Pass(ctx)
 	}
 
-	ctx.Actor.SetMP(ctx.Actor.GetMP() - 50)
+	ctx.Actor.ApplyEffect(domain.Effect{
+		HPDelta: 150,
+		MPDelta: -50,
+	})
 
-	fmt.Fprintf(ctx.Battle.GetOut(), "[%d]%s", ctx.Actor.GetTroopID(), ctx.Actor.GetName())
-	fmt.Fprintf(ctx.Battle.GetOut(), " 使用了 %s\n", ctx.Action.Type.String())
-
-	ctx.Actor.SetHP(ctx.Actor.GetHP() + 150)
+	// fmt.Fprintf(ctx.Battle.GetOut(), "[%d]%s", ctx.Actor.GetTroopID(), ctx.Actor.GetName())
+	// fmt.Fprintf(ctx.Battle.GetOut(), " 使用了 %s\n", ctx.Action.Type.String())
 
 	return true
 }
