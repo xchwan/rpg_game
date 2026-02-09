@@ -13,7 +13,7 @@ func (s *State) Set(t domain.StateType) {
 }
 
 type StateBehavior interface {
-	BeforeS1(a domain.Actor, b domain.BattleView)
+	BeforeS1(a domain.Actor, b domain.BattleContext)
     CanAct() bool
     ModifyDamage(e *domain.Effect)
 }

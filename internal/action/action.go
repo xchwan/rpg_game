@@ -1,6 +1,8 @@
 package action
 
 import (
+	"fmt"
+
 	"github.com/xchwan/rpg_game/internal/domain"
 )
 
@@ -11,15 +13,39 @@ type Action struct {
 type ActionContext struct {
 	Actor  domain.Actor
 	Action *Action
-	Battle domain.BattleView
+	Battle domain.BattleContext
+}
+
+func (ctx *ActionContext) LogAction(targets []domain.Actor) {
+	v := ctx.Battle.GetView()
+	if ctx == nil || ctx.Actor == nil {
+		return
+	}
+
+	// 印出行動者
+	fmt.Fprintf(v, "[%d]%s", ctx.Actor.GetTroopID(), ctx.Actor.GetName())
+
+	// 印出目標
+	if len(targets) > 0 {
+		fmt.Fprint(v, " 對 ")
+		for i, t := range targets {
+			if i > 0 {
+				fmt.Fprint(v, ", ")
+			}
+			fmt.Fprintf(v, "[%d]%s", t.GetTroopID(), t.GetName())
+		}
+	}
+
+	// 印出動作名稱
+	if ctx.Action != nil {
+		fmt.Fprintf(v, " 使用了 %s\n", ctx.Action.Type.String())
+	}
 }
 
 type ActionHandler interface {
 	Handle(ctx *ActionContext) bool
 	SetNext(next ActionHandler)
 }
-
-
 
 // //對..造成傷害
 // func PrintDamage(out io.Writer, Actor Actor, DamageActor Actor, damage int) {
@@ -54,6 +80,6 @@ func NewActionChain(handlers ...ActionHandler) *ActionChain {
 
 func (c *ActionChain) Execute(ctx *ActionContext) {
 	if !c.head.Handle(ctx) {
-		return ErrActionNotFound
+		return
 	}
 }

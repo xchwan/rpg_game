@@ -4,7 +4,7 @@ import "github.com/xchwan/rpg_game/internal/domain"
 
 type NormalState struct {}
 
-func (s *NormalState) BeforeS1(a domain.Actor, b domain.BattleView) {}
+func (s *NormalState) BeforeS1(a domain.Actor, b domain.BattleContext) {}
 
 func (s *NormalState) CanAct() bool {
 	return true

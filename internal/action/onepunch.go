@@ -20,7 +20,7 @@ func (h *OnePunchHandler) Handle(ctx *ActionContext) bool {
 	ctx.Battle.ApplyEffect(actorEffect, ctx.Actor)
 
 	target := ctx.Battle.SelectEnemy(ctx.Actor, 1)
-
+	ctx.LogAction(target)
 	for _, t := range target {
 		if t.GetHP() >= 500 {
 			targetEffect := domain.Effect{

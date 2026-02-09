@@ -23,7 +23,7 @@ func (h *WaterballHandler) Handle(ctx *ActionContext) bool {
 	}
 
 	target := ctx.Battle.SelectEnemy(ctx.Actor, 1)
-
+	ctx.LogAction(target)
 	ctx.Battle.ApplyEffects(targetEffect, target)
 	ctx.Battle.ApplyEffect(actorEffect, ctx.Actor)
 	// fmt.Fprintf(ctx.Battle.GetOut(), "[%d]%s 對 ", ctx.Actor.GetTroopID(), ctx.Actor.GetName())

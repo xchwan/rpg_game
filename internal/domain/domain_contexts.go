@@ -1,5 +1,7 @@
 package domain
 
+import "io"
+
 type Actor interface {
 	GetID() int
 	GetName() string
@@ -14,7 +16,8 @@ type Actor interface {
 	SetCurse(Actor)
 }
 
-type BattleView interface {
+type BattleContext interface {
+	GetView() io.Writer
 	SelectAlly(Actor, int) []Actor
 	SelectEnemy(Actor, int) []Actor
 	AllAllies(Actor) []Actor

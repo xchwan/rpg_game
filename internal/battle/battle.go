@@ -92,6 +92,10 @@ func (b *Battle) ConsumeInput() int {
 	return v
 }
 
+func (b *Battle) GetView() io.Writer {
+	return b.Out
+}
+
 func (b *Battle) SelectEnemy(a domain.Actor, count int) []domain.Actor {
 	fmt.Fprintf(b.Out, "選擇 %d 位目標: ", count)
 	enemies := b.AllEnemies(a)
