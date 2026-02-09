@@ -12,17 +12,18 @@ func (h *FireballHandler) Handle(ctx *ActionContext) bool {
 	if ctx.Action.Type != domain.Fireball {
 		return h.Pass(ctx)
 	}
-	
+
 	targetEffect := domain.Effect{
-			HPDelta: -50,
-			Attacker: ctx.Actor,
-		}
+		HPDelta:  -50,
+		Attacker: ctx.Actor,
+	}
 	actorEffect := domain.Effect{
 		MPDelta: -50,
 	}
 
 	target := ctx.Battle.AllEnemies(ctx.Actor)
-	
+	ctx.Actor.ModifyDamage(&targetEffect)
+
 	ctx.LogAction(target)
 	ctx.Battle.ApplyEffects(targetEffect, target)
 	ctx.Battle.ApplyEffect(actorEffect, ctx.Actor)

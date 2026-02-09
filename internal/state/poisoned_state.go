@@ -2,11 +2,11 @@ package state
 
 import "github.com/xchwan/rpg_game/internal/domain"
 
-type PoisonedState struct {}
+type PoisonedState struct{}
 
 func (s *PoisonedState) BeforeS1(a domain.Actor, b domain.BattleContext) {
 	actorEffect := domain.Effect{
-			HPDelta: -30,
+		HPDelta: -30,
 	}
 
 	b.ApplyEffect(actorEffect, a)

@@ -40,7 +40,7 @@ func NewBattle(troop1Cfg, troop2Cfg []parser.UnitConfig, inputs []int) *Battle {
 	}
 }
 
-func (b *Battle) Run(inputs []int, chain *action.ActionChain) string{ //到時候再改一下
+func (b *Battle) Run(inputs []int, chain *action.ActionChain) string { //到時候再改一下
 	for !b.isEnd() {
 		for _, u := range b.Troop1 {
 			b.UnitAction(u, chain)
@@ -53,17 +53,37 @@ func (b *Battle) Run(inputs []int, chain *action.ActionChain) string{ //到時�
 }
 
 func (b *Battle) UnitAction(u *unit.Unit, chain *action.ActionChain) {
-	fmt.Fprintf(b.Out, "輪到 [%d]%s (HP: %d, MP: %d, STR: %d, State: %s)\n", u.GetTroopID(), u.GetName(), u.GetHP(), u.GetMP(), u.GetSTR(), u.GetState().String())
-	fmt.Fprint(b.Out, "選擇行動:")
-	b.PrintActions(u)
-	idx := b.ConsumeInput()
-	select_action := u.Actions[idx]
-	ctx := &action.ActionContext{
-		Actor:  u,
-		Action: &select_action,
-		Battle: b,
+	u.State.Behavior.BeforeS1(u, b)
+	if u.State.Behavior.CanAct() {
+		fmt.Fprintf(b.Out, "輪到 [%d]%s (HP: %d, MP: %d, STR: %d, State: %s)。\n", u.GetTroopID(), u.GetName(), u.GetHP(), u.GetMP(), u.GetSTR(), u.GetState().String())
+		fmt.Fprint(b.Out, "選擇行動:")
+		b.PrintActions(u)
+		idx := b.ConsumeInput()
+		select_action := u.Actions[idx]
+		ctx := &action.ActionContext{
+			Actor:  u,
+			Action: &select_action,
+			Battle: b,
+		}
+		chain.Execute(ctx)
 	}
-	chain.Execute(ctx)
+	if u.State.Type != domain.NormalState {
+		u.State.Remain--
+		if u.State.Remain == 0 {
+			u.SetState(domain.NormalState, 0)
+		}
+	}
+	if u.HP <= 0 {
+		fmt.Fprintf(b.Out, "[%d]%s 死亡。\n", u.TroopID, u.Name)
+		if u.Sammon != nil && u.Sammon.HP > 0 {
+			u.Sammon.HP += 30
+		}
+		if u.Curse != nil {
+			for _, c := range u.Curse {
+				c.MP += u.MP
+			}
+		}
+	}
 }
 
 func (b *Battle) isEnd() bool {
@@ -130,7 +150,7 @@ func (b *Battle) AllAllies(a domain.Actor) []domain.Actor {
 	res := make([]domain.Actor, 0, len(src))
 	for _, u := range src {
 		if u.HP > 0 {
-			res = append(res, u)	
+			res = append(res, u)
 		}
 	}
 	return res
@@ -156,58 +176,56 @@ func (b *Battle) ApplyEffect(effect domain.Effect, actor domain.Actor) {
 	if effect.HPDelta < 0 {
 		fmt.Fprintf(
 			b.Out,
-			"[%d]%s 對 [%d]%s 造成 %d 點傷害\n",
+			"[%d]%s 對 [%d]%s 造成 %d 點傷害。\n",
 			effect.Attacker.GetTroopID(), effect.Attacker.GetName(),
 			actor.GetTroopID(), actor.GetName(),
 			effect.HPDelta,
 		)
 	}
-    // 修改 HP/MP
-    actor.SetHP(actor.GetHP() + effect.HPDelta)
-    actor.SetMP(actor.GetMP() + effect.MPDelta)
+	// 修改 HP/MP
+	actor.SetHP(actor.GetHP() + effect.HPDelta)
+	actor.SetMP(actor.GetMP() + effect.MPDelta)
 
-    // 新增狀態
-    if effect.State != nil {
-        actor.SetState(effect.State.Type, effect.State.Remain)
-    }
+	// 新增狀態
+	if effect.State != nil {
+		actor.SetState(effect.State.Type, effect.State.Remain)
+	}
 
 	if effect.Curse != nil {
 		actor.SetCurse(effect.Curse)
 	}
-    // 處理召喚
-    if effect.Summon != nil {
-		u := unit.Unit{
-			Name:    "Slime",
-			HP:      100,
-			MP:      0,
-			STR:     50,
-			Actions: []action.Action{},
-			State: state.State{
-				Type: domain.NormalState,
-			},
-			TroopID: actor.GetTroopID(),
-			Sammon: actor.GetID(),
+	// 處理召喚
+	if a, ok := actor.(*unit.Unit); ok {
+		if effect.Summon != nil {
+			u := unit.Unit{
+				Name:    "Slime",
+				HP:      100,
+				MP:      0,
+				STR:     50,
+				Actions: []action.Action{},
+				State: state.State{
+					Type: domain.NormalState,
+				},
+				TroopID: actor.GetTroopID(),
+				Sammon:  a,
+			}
+			switch actor.GetTroopID() {
+			case 1:
+				b.Troop1 = append(b.Troop1, &u)
+			case 2:
+				b.Troop2 = append(b.Troop2, &u)
+			}
 		}
-		switch actor.GetTroopID() {
-        case 1:
-            b.Troop1 = append(b.Troop1, &u)
-        case 2:
-            b.Troop2 = append(b.Troop2, &u)
-        }
-    }
-
-    // log
-    // fmt.Fprintf(b.Out, "[%d]%s 受到效果 HP:%d MP:%d 狀態:%v\n",
-    //     target.GetTroopID(), target.GetName(), effect.HPDelta, effect.MPDelta, effect.AddState)
+	}
 }
 
 func (b *Battle) ApplyEffects(effect domain.Effect, targets []domain.Actor) {
-    for _, t := range targets {
-        b.ApplyEffect(effect, t)
-    }
+	for _, t := range targets {
+		b.ApplyEffect(effect, t)
+	}
 }
 
-//選擇行動
+// 選擇行動
 func (b *Battle) PrintActions(u *unit.Unit) {
 	for i, a := range u.Actions {
 		if i > 0 {
@@ -217,7 +235,7 @@ func (b *Battle) PrintActions(u *unit.Unit) {
 	}
 }
 
-//選擇目標/xx對...
+// 選擇目標/xx對...
 func (b *Battle) PrintTargets(Actors []domain.Actor) {
 	for i, a := range Actors {
 		if i > 0 {
@@ -226,4 +244,3 @@ func (b *Battle) PrintTargets(Actors []domain.Actor) {
 		fmt.Fprintf(b.Out, "(%d) [%d]%s", i, a.GetTroopID(), a.GetName())
 	}
 }
-

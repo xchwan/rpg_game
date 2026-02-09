@@ -3,7 +3,6 @@ package domain
 import "io"
 
 type Actor interface {
-	GetID() int
 	GetName() string
 	GetHP() int
 	GetMP() int
@@ -14,6 +13,7 @@ type Actor interface {
 	GetState() StateType
 	SetState(StateType, int)
 	SetCurse(Actor)
+	ModifyDamage(*Effect)
 }
 
 type BattleContext interface {
@@ -27,19 +27,15 @@ type BattleContext interface {
 }
 
 type Effect struct {
-	HPDelta int
-	MPDelta int
-	State *State
-	Curse  Actor
-	Summon *SammonInfo
+	HPDelta  int
+	MPDelta  int
+	State    *State
+	Curse    Actor
+	Summon   Actor
 	Attacker Actor
 }
 
 type State struct {
-	Type StateType
+	Type   StateType
 	Remain int
-}
-
-type SammonInfo struct {
-	SammonID int
 }

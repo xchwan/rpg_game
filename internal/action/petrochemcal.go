@@ -12,10 +12,10 @@ func (h *PetrochemicalHandler) Handle(ctx *ActionContext) bool {
 	if ctx.Action.Type != domain.Petrochemical {
 		return h.Pass(ctx)
 	}
-	
+
 	targetEffect := domain.Effect{
 		State: &domain.State{
-			Type: domain.PetrochemicalState,
+			Type:   domain.PetrochemicalState,
 			Remain: 3,
 		},
 		Attacker: ctx.Actor,

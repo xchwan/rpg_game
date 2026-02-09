@@ -13,12 +13,12 @@ func (h *SelfExplosionHandler) Handle(ctx *ActionContext) bool {
 		return h.Pass(ctx)
 	}
 
-	targetEffect :=domain.Effect{
-			HPDelta: -150,
-			Attacker: ctx.Actor,
-		}
+	targetEffect := domain.Effect{
+		HPDelta:  -150,
+		Attacker: ctx.Actor,
+	}
 
-	actorEffect :=domain.Effect{
+	actorEffect := domain.Effect{
 		HPDelta: -ctx.Actor.GetHP(),
 		MPDelta: 200,
 	}
@@ -26,6 +26,7 @@ func (h *SelfExplosionHandler) Handle(ctx *ActionContext) bool {
 	enemies := ctx.Battle.AllEnemies(ctx.Actor)
 	allies := ctx.Battle.AllAllies(ctx.Actor)
 	target := append(enemies, allies...)
+	ctx.Actor.ModifyDamage(&targetEffect)
 	ctx.LogAction(target)
 	ctx.Battle.ApplyEffects(targetEffect, target)
 	ctx.Battle.ApplyEffect(actorEffect, ctx.Actor)

@@ -38,7 +38,7 @@ func (ctx *ActionContext) LogAction(targets []domain.Actor) {
 
 	// 印出動作名稱
 	if ctx.Action != nil {
-		fmt.Fprintf(v, " 使用了 %s\n", ctx.Action.Type.String())
+		fmt.Fprintf(v, " 使用了 %s。\n", ctx.Action.Type.String())
 	}
 }
 
@@ -46,11 +46,6 @@ type ActionHandler interface {
 	Handle(ctx *ActionContext) bool
 	SetNext(next ActionHandler)
 }
-
-// //對..造成傷害
-// func PrintDamage(out io.Writer, Actor Actor, DamageActor Actor, damage int) {
-// 	fmt.Fprintf(out, " [%d]%s 對 [%d]%s 造成 %d 點傷害", Actor.GetTroopID(), Actor.GetName(), DamageActor.GetTroopID(), DamageActor.GetName(), damage)
-// }
 
 type BaseHandler struct {
 	next ActionHandler

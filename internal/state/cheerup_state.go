@@ -2,14 +2,14 @@ package state
 
 import "github.com/xchwan/rpg_game/internal/domain"
 
-type CheerupState struct {}
+type CheerUpState struct{}
 
-func (s *CheerupState) BeforeS1(a domain.Actor, b domain.BattleContext) {}
+func (s *CheerUpState) BeforeS1(a domain.Actor, b domain.BattleContext) {}
 
-func (s *CheerupState) CanAct() bool {
+func (s *CheerUpState) CanAct() bool {
 	return true
 }
 
-func (s *CheerupState) ModifyDamage(e *domain.Effect) {
-	e.HPDelta = -50
+func (s *CheerUpState) ModifyDamage(e *domain.Effect) {
+	e.HPDelta -= 50
 }

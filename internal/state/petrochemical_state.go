@@ -2,7 +2,7 @@ package state
 
 import "github.com/xchwan/rpg_game/internal/domain"
 
-type PetrochemicalState struct {}
+type PetrochemicalState struct{}
 
 func (s *PetrochemicalState) BeforeS1(a domain.Actor, b domain.BattleContext) {
 }

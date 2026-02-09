@@ -14,8 +14,9 @@ func (h *BasicAttackHandler) Handle(ctx *ActionContext) bool {
 	}
 
 	targetEffect := domain.Effect{
-			HPDelta: -ctx.Actor.GetSTR(),
-		}
+		HPDelta: -ctx.Actor.GetSTR(),
+	}
+	ctx.Actor.ModifyDamage(&targetEffect)
 
 	target := ctx.Battle.SelectEnemy(ctx.Actor, 1)
 	ctx.LogAction(target)

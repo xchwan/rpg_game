@@ -14,18 +14,18 @@ func (h *CheerUpHandler) Handle(ctx *ActionContext) bool {
 	}
 
 	targetEffect := domain.Effect{
-			State: &domain.State{
-				Type:   domain.CheerUpState,
-				Remain: 3,
-			},
-		}
+		State: &domain.State{
+			Type:   domain.CheerUpState,
+			Remain: 3,
+		},
+	}
 
 	actorEffect := domain.Effect{
 		MPDelta: -100,
 	}
 
 	target := ctx.Battle.SelectAlly(ctx.Actor, 3)
-	
+
 	ctx.LogAction(target)
 	ctx.Battle.ApplyEffects(targetEffect, target)
 	ctx.Battle.ApplyEffect(actorEffect, ctx.Actor)

@@ -14,9 +14,9 @@ func (h *CurseHandler) Handle(ctx *ActionContext) bool {
 	}
 
 	targetEffect := domain.Effect{
-			Curse: ctx.Actor,
-			Attacker: ctx.Actor,
-		}
+		Curse:    ctx.Actor,
+		Attacker: ctx.Actor,
+	}
 	actorEffect := domain.Effect{
 		MPDelta: -100,
 	}

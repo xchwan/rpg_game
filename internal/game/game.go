@@ -3,9 +3,9 @@ package game
 import (
 	"bytes"
 
+	"github.com/xchwan/rpg_game/internal/action"
 	"github.com/xchwan/rpg_game/internal/battle"
 	"github.com/xchwan/rpg_game/internal/parser"
-	"github.com/xchwan/rpg_game/internal/action"
 )
 
 type Game struct {

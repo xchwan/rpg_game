@@ -1,6 +1,5 @@
 package domain
 
-
 type StateType int
 
 const (

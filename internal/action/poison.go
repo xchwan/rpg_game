@@ -14,13 +14,13 @@ func (h *PoisonHandler) Handle(ctx *ActionContext) bool {
 	}
 
 	targetEffect := domain.Effect{
-			State: &domain.State{
-				Type:   domain.PoisonedState,
-				Remain: 3,
-			},
-			Attacker: ctx.Actor,
-		}
-	
+		State: &domain.State{
+			Type:   domain.PoisonedState,
+			Remain: 3,
+		},
+		Attacker: ctx.Actor,
+	}
+
 	actorEffect := domain.Effect{
 		MPDelta: -80,
 	}

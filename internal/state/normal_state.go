@@ -2,7 +2,7 @@ package state
 
 import "github.com/xchwan/rpg_game/internal/domain"
 
-type NormalState struct {}
+type NormalState struct{}
 
 func (s *NormalState) BeforeS1(a domain.Actor, b domain.BattleContext) {}
 

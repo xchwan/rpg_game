@@ -14,15 +14,16 @@ func (h *WaterballHandler) Handle(ctx *ActionContext) bool {
 	}
 
 	targetEffect := domain.Effect{
-			HPDelta: -120,
-			Attacker: ctx.Actor,
-		}
+		HPDelta:  -120,
+		Attacker: ctx.Actor,
+	}
 
 	actorEffect := domain.Effect{
 		MPDelta: -50,
 	}
 
 	target := ctx.Battle.SelectEnemy(ctx.Actor, 1)
+	ctx.Actor.ModifyDamage(&targetEffect)
 	ctx.LogAction(target)
 	ctx.Battle.ApplyEffects(targetEffect, target)
 	ctx.Battle.ApplyEffect(actorEffect, ctx.Actor)
@@ -31,6 +32,6 @@ func (h *WaterballHandler) Handle(ctx *ActionContext) bool {
 	// fmt.Fprintf(ctx.Battle.GetOut(), " 使用了 %s\n", ctx.Action.Type.String())
 
 	// PrintDamage(ctx.Battle.GetOut(), ctx.Actor, target[0], 120)
-	
+
 	return true
 }
