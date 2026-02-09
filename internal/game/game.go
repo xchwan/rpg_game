@@ -5,6 +5,7 @@ import (
 
 	"github.com/xchwan/rpg_game/internal/battle"
 	"github.com/xchwan/rpg_game/internal/parser"
+	"github.com/xchwan/rpg_game/internal/action"
 )
 
 type Game struct {
@@ -23,5 +24,18 @@ func NewGame(cfg parser.GameConfig) *Game {
 
 // 之後你會換成真正 battle 邏輯
 func (g *Game) Run() string {
-	return g.battle.Run(g.cfg.Inputs) //待修改
+	chain := action.NewActionChain(
+		&action.BasicAttackHandler{},
+		&action.CheerUpHandler{},
+		&action.CurseHandler{},
+		&action.FireballHandler{},
+		&action.OnePunchHandler{},
+		&action.PetrochemicalHandler{},
+		&action.PoisonHandler{},
+		&action.SelfExplosionHandler{},
+		&action.SelfHealingHandler{},
+		&action.SummonHandler{},
+		&action.WaterballHandler{},
+	)
+	return g.battle.Run(g.cfg.Inputs, chain) //待修改
 }

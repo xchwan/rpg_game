@@ -15,6 +15,7 @@ func (h *SelfExplosionHandler) Handle(ctx *ActionContext) bool {
 
 	targetEffect :=domain.Effect{
 			HPDelta: -150,
+			Attacker: ctx.Actor,
 		}
 
 	actorEffect :=domain.Effect{

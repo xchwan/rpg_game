@@ -18,6 +18,7 @@ func (h *PoisonHandler) Handle(ctx *ActionContext) bool {
 				Type:   domain.PoisonedState,
 				Remain: 3,
 			},
+			Attacker: ctx.Actor,
 		}
 	
 	actorEffect := domain.Effect{

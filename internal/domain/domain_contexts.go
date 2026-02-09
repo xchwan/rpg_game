@@ -1,9 +1,5 @@
 package domain
 
-import (
-	"io"
-)
-
 type Actor interface {
 	GetID() int
 	GetName() string
@@ -25,7 +21,6 @@ type BattleView interface {
 	AllEnemies(Actor) []Actor
 	ApplyEffect(Effect, Actor)
 	ApplyEffects(Effect, []Actor)
-	GetOut() io.Writer
 }
 
 type Effect struct {
@@ -34,6 +29,7 @@ type Effect struct {
 	State *State
 	Curse  Actor
 	Summon *SammonInfo
+	Attacker Actor
 }
 
 type State struct {

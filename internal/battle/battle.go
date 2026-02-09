@@ -1,13 +1,14 @@
 package battle
 
 import (
+	"fmt"
 	"io"
 
-	"github.com/xchwan/rpg_game/internal/parser"
-	"github.com/xchwan/rpg_game/internal/unit"
-	"github.com/xchwan/rpg_game/internal/domain"
 	"github.com/xchwan/rpg_game/internal/action"
+	"github.com/xchwan/rpg_game/internal/domain"
+	"github.com/xchwan/rpg_game/internal/parser"
 	"github.com/xchwan/rpg_game/internal/state"
+	"github.com/xchwan/rpg_game/internal/unit"
 )
 
 type Battle struct {
@@ -39,12 +40,49 @@ func NewBattle(troop1Cfg, troop2Cfg []parser.UnitConfig, inputs []int) *Battle {
 	}
 }
 
-func (b *Battle) Run(inputs []int) string { //到時候再改一下
-	b.inputs = inputs
+func (b *Battle) Run(inputs []int, chain *action.ActionChain) string{ //到時候再改一下
+	for !b.isEnd() {
+		for _, u := range b.Troop1 {
+			b.UnitAction(u, chain)
+		}
+		for _, u := range b.Troop2 {
+			b.UnitAction(u, chain)
+		}
+	}
 	return ""
 }
 
+func (b *Battle) UnitAction(u *unit.Unit, chain *action.ActionChain) {
+	fmt.Fprintf(b.Out, "輪到 [%d]%s (HP: %d, MP: %d, STR: %d, State: %s)\n", u.GetTroopID(), u.GetName(), u.GetHP(), u.GetMP(), u.GetSTR(), u.GetState().String())
+	fmt.Fprint(b.Out, "選擇行動:")
+	b.PrintActions(u)
+	idx := b.ConsumeInput()
+	select_action := u.Actions[idx]
+	ctx := &action.ActionContext{
+		Actor:  u,
+		Action: &select_action,
+		Battle: b,
+	}
+	chain.Execute(ctx)
+}
+
 func (b *Battle) isEnd() bool {
+	if b.isTroopDead(b.Troop1) {
+		fmt.Fprintln(b.Out, "你失敗了!")
+		return true
+	} else if b.isTroopDead(b.Troop2) {
+		fmt.Fprintln(b.Out, "你獲勝了!")
+		return true
+	}
+	return false
+}
+
+func (b *Battle) isTroopDead(t []*unit.Unit) bool {
+	for _, u := range t {
+		if u.GetHP() > 0 {
+			return false
+		}
+	}
 	return true
 }
 
@@ -55,7 +93,9 @@ func (b *Battle) ConsumeInput() int {
 }
 
 func (b *Battle) SelectEnemy(a domain.Actor, count int) []domain.Actor {
+	fmt.Fprintf(b.Out, "選擇 %d 位目標: ", count)
 	enemies := b.AllEnemies(a)
+	b.PrintTargets(enemies)
 	var res []domain.Actor
 	for i := 0; i < count; i++ {
 		idx := b.ConsumeInput()
@@ -65,7 +105,9 @@ func (b *Battle) SelectEnemy(a domain.Actor, count int) []domain.Actor {
 }
 
 func (b *Battle) SelectAlly(a domain.Actor, count int) []domain.Actor {
+	fmt.Fprintf(b.Out, "選擇 %d 位目標: ", count)
 	allies := b.AllAllies(a)
+	b.PrintTargets(allies)
 	var res []domain.Actor
 	for i := 0; i < count; i++ {
 		idx := b.ConsumeInput()
@@ -83,7 +125,9 @@ func (b *Battle) AllAllies(a domain.Actor) []domain.Actor {
 	}
 	res := make([]domain.Actor, 0, len(src))
 	for _, u := range src {
-		res = append(res, u)
+		if u.HP > 0 {
+			res = append(res, u)	
+		}
 	}
 	return res
 }
@@ -97,12 +141,23 @@ func (b *Battle) AllEnemies(a domain.Actor) []domain.Actor {
 	}
 	res := make([]domain.Actor, 0, len(src))
 	for _, u := range src {
-		res = append(res, u)
+		if u.HP > 0 {
+			res = append(res, u)
+		}
 	}
 	return res
 }
 
 func (b *Battle) ApplyEffect(effect domain.Effect, actor domain.Actor) {
+	if effect.HPDelta < 0 {
+		fmt.Fprintf(
+			b.Out,
+			"[%d]%s 對 [%d]%s 造成 %d 點傷害\n",
+			effect.Attacker.GetTroopID(), effect.Attacker.GetName(),
+			actor.GetTroopID(), actor.GetName(),
+			effect.HPDelta,
+		)
+	}
     // 修改 HP/MP
     actor.SetHP(actor.GetHP() + effect.HPDelta)
     actor.SetMP(actor.GetMP() + effect.MPDelta)
@@ -147,3 +202,24 @@ func (b *Battle) ApplyEffects(effect domain.Effect, targets []domain.Actor) {
         b.ApplyEffect(effect, t)
     }
 }
+
+//選擇行動
+func (b *Battle) PrintActions(u *unit.Unit) {
+	for i, a := range u.Actions {
+		if i > 0 {
+			fmt.Fprint(b.Out, " ")
+		}
+		fmt.Fprintf(b.Out, "(%d) [%d]%s", i, u.TroopID, a.Type.String())
+	}
+}
+
+//選擇目標/xx對...
+func (b *Battle) PrintTargets(Actors []domain.Actor) {
+	for i, a := range Actors {
+		if i > 0 {
+			fmt.Fprint(b.Out, " ")
+		}
+		fmt.Fprintf(b.Out, "(%d) [%d]%s", i, a.GetTroopID(), a.GetName())
+	}
+}
+

@@ -18,6 +18,7 @@ func (h *PetrochemicalHandler) Handle(ctx *ActionContext) bool {
 			Type: domain.PetrochemicalState,
 			Remain: 3,
 		},
+		Attacker: ctx.Actor,
 	}
 	actorEffect := domain.Effect{
 		MPDelta: -100,

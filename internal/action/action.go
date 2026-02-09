@@ -19,25 +19,7 @@ type ActionHandler interface {
 	SetNext(next ActionHandler)
 }
 
-// //選擇目標/xx對...
-// func PrintTargets(out io.Writer, Actors []domain.Actor) {
-// 	for i, a := range Actors {
-// 		if i > 0 {
-// 			fmt.Fprint(out, " ")
-// 		}
-// 		fmt.Fprintf(out, "(%d) [%d]%s", i, a.GetTroopID(), a.GetName())
-// 	}
-// }
 
-// //選擇行動
-// func PrintActions(out io.Writer, Actor domain.Actor) {
-// 	for i, a := range Actor.GetActions() {
-// 		if i > 0 {
-// 			fmt.Fprint(out, " ")
-// 		}
-// 		fmt.Fprintf(out, "(%d) [%d]%s", i, Actor.GetTroopID(), a.Type.String())
-// 	}
-// }
 
 // //對..造成傷害
 // func PrintDamage(out io.Writer, Actor Actor, DamageActor Actor, damage int) {
@@ -57,4 +39,21 @@ func (h *BaseHandler) Pass(ctx *ActionContext) bool {
 		return h.next.Handle(ctx)
 	}
 	return false
+}
+
+type ActionChain struct {
+	head ActionHandler
+}
+
+func NewActionChain(handlers ...ActionHandler) *ActionChain {
+	for i := 0; i < len(handlers)-1; i++ {
+		handlers[i].SetNext(handlers[i+1])
+	}
+	return &ActionChain{head: handlers[0]}
+}
+
+func (c *ActionChain) Execute(ctx *ActionContext) {
+	if !c.head.Handle(ctx) {
+		return ErrActionNotFound
+	}
 }

@@ -15,6 +15,7 @@ func (h *WaterballHandler) Handle(ctx *ActionContext) bool {
 
 	targetEffect := domain.Effect{
 			HPDelta: -120,
+			Attacker: ctx.Actor,
 		}
 
 	actorEffect := domain.Effect{

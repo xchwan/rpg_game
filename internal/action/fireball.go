@@ -15,6 +15,7 @@ func (h *FireballHandler) Handle(ctx *ActionContext) bool {
 	
 	targetEffect := domain.Effect{
 			HPDelta: -50,
+			Attacker: ctx.Actor,
 		}
 	actorEffect := domain.Effect{
 		MPDelta: -50,
