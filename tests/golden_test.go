@@ -33,11 +33,10 @@ func TestGoldenCases(t *testing.T) {
 				t.Fatal(err)
 			}
 
+			buf :=&bytes.Buffer{}
 			cfg := parser.Parse(in)
-			game := builder.BuildGame(cfg)
-
-			var buf bytes.Buffer
-			buf.WriteString(game.Run())
+			game := builder.BuildGame(cfg, buf)
+			game.Run()
 
 			if strings.TrimSpace(buf.String()) != strings.TrimSpace(string(expected)) {
 				expLines := strings.Split(strings.TrimSpace(string(expected)), "\n")

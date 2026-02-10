@@ -2,6 +2,7 @@ package unit
 
 import (
 	"fmt"
+
 	"github.com/xchwan/rpg_game/internal/action"
 	"github.com/xchwan/rpg_game/internal/domain"
 	"github.com/xchwan/rpg_game/internal/parser"
@@ -22,18 +23,38 @@ type Unit struct {
 }
 
 func NewUnit(cfg parser.UnitConfig, troopID int) *Unit {
+	actions := make([]action.Action, 0, len(cfg.Actions) + 1)
+	actions = append(actions, action.Action{
+		Type: domain.BaseAttack,
+	})
+	for _, name := range cfg.Actions {
+		t, ok := domain.ParseActionType(name)
+		if !ok {
+			continue
+		}
+		actions = append(actions, action.Action{
+			Type: t,
+		})
+	}
+	var selector domain.InputSelector
+	if cfg.Name == "英雄" {
+		selector = &HumanSelector{}
+	} else {
+		selector = &AiSelector{}
+	}
 	return &Unit{
 		Name: cfg.Name,
 		HP:   cfg.HP,
 		MP:   cfg.MP,
 		STR:  cfg.STR,
-		//Actions: cfg.Actions,
+		Actions: actions,
 		State: state.State{
 			Type:     domain.NormalState,
 			Remain:   0,
 			Behavior: &state.NormalState{},
 		},
 		TroopID: troopID,
+		Selector: selector,
 	}
 }
 func (u *Unit) GetName() string            { return u.Name }

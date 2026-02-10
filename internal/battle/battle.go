@@ -20,8 +20,7 @@ type Battle struct {
 	cursor int
 }
 
-func NewBattle(troop1Cfg, troop2Cfg []parser.UnitConfig, inputs []int) *Battle {
-	//TODO 因應Hero獨立 要改paser的邏輯
+func NewBattle(troop1Cfg, troop2Cfg []parser.UnitConfig, inputs []int, out io.Writer) *Battle {
 	t1 := make([]*unit.Unit, len(troop1Cfg))
 	for i, u := range troop1Cfg {
 		t1[i] = unit.NewUnit(u, 1)
@@ -32,15 +31,19 @@ func NewBattle(troop1Cfg, troop2Cfg []parser.UnitConfig, inputs []int) *Battle {
 		t2[i] = unit.NewUnit(u, 2)
 	}
 
+	if out == nil {
+		out = io.Discard
+	}
 	return &Battle{
 		Troop1: t1,
 		Troop2: t2,
 		inputs: inputs,
 		cursor: 0,
+		Out:    out,
 	}
 }
 
-func (b *Battle) Run(inputs []int, chain *action.ActionChain) string { //到時候再改一下
+func (b *Battle) Run(inputs []int, chain *action.ActionChain) {
 	for !b.isEnd() {
 		for _, u := range b.Troop1 {
 			u.UnitTurn(b, chain)
@@ -49,7 +52,6 @@ func (b *Battle) Run(inputs []int, chain *action.ActionChain) string { //到時�
 			u.UnitTurn(b, chain)
 		}
 	}
-	return ""
 }
 
 func (b *Battle) isEnd() bool {
@@ -65,7 +67,7 @@ func (b *Battle) isEnd() bool {
 
 func (b *Battle) isTroopDead(t []*unit.Unit) bool {
 	for _, u := range t {
-		if u.GetHP() > 0 {
+		if u != nil && u.GetHP() > 0 {
 			return false
 		}
 	}

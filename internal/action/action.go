@@ -17,10 +17,10 @@ type ActionContext struct {
 }
 
 func (ctx *ActionContext) LogAction(targets []domain.Actor) {
-	v := ctx.Battle.GetView()
 	if ctx == nil || ctx.Actor == nil {
 		return
 	}
+	v := ctx.Battle.GetView()
 
 	// 印出行動者
 	fmt.Fprintf(v, "[%d]%s", ctx.Actor.GetTroopID(), ctx.Actor.GetName())
@@ -78,3 +78,4 @@ func (c *ActionChain) Execute(ctx *ActionContext) {
 		return
 	}
 }
+

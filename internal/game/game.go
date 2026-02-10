@@ -1,7 +1,7 @@
 package game
 
 import (
-	"bytes"
+	"io"
 
 	"github.com/xchwan/rpg_game/internal/action"
 	"github.com/xchwan/rpg_game/internal/battle"
@@ -11,11 +11,10 @@ import (
 type Game struct {
 	cfg    parser.GameConfig
 	battle *battle.Battle
-	output bytes.Buffer
 }
 
-func NewGame(cfg parser.GameConfig) *Game {
-	b := battle.NewBattle(cfg.Troop1, cfg.Troop2, cfg.Inputs)
+func NewGame(cfg parser.GameConfig, out io.Writer) *Game {
+	b := battle.NewBattle(cfg.Troop1, cfg.Troop2, cfg.Inputs, out)
 	return &Game{
 		cfg:    cfg,
 		battle: b,
@@ -23,7 +22,7 @@ func NewGame(cfg parser.GameConfig) *Game {
 }
 
 // 之後你會換成真正 battle 邏輯
-func (g *Game) Run() string {
+func (g *Game) Run() {
 	chain := action.NewActionChain(
 		&action.BasicAttackHandler{},
 		&action.CheerUpHandler{},
@@ -37,5 +36,5 @@ func (g *Game) Run() string {
 		&action.SummonHandler{},
 		&action.WaterballHandler{},
 	)
-	return g.battle.Run(g.cfg.Inputs, chain) //待修改
+	g.battle.Run(g.cfg.Inputs, chain)
 }

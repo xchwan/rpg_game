@@ -30,6 +30,19 @@ var actionTypeNames = map[ActionType]string{
 	OnePunch:      "一拳攻擊",
 }
 
+var nameToActionType = func() map[string]ActionType {
+	m := make(map[string]ActionType, len(actionTypeNames))
+	for t, name := range actionTypeNames {
+		m[name] = t
+	}
+	return m
+}()
+
+func ParseActionType(name string) (ActionType, bool) {
+	t, ok := nameToActionType[name]
+	return t, ok
+}
+
 func (t ActionType) String() string {
 	return actionTypeNames[t]
 }
