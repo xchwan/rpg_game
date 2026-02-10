@@ -6,6 +6,10 @@ type HumanSelector struct {
 	Battle domain.BattleContext
 }
 
+func NewHumanSelector(ctx domain.BattleContext) *HumanSelector {
+    return &HumanSelector{Battle: ctx}
+}
+
 func (s *HumanSelector) TargetSelector(targetCount int, selectCount int) int {
 	return s.Battle.ConsumeInput()
 }

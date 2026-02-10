@@ -36,12 +36,6 @@ func NewUnit(cfg parser.UnitConfig, troopID int) *Unit {
 			Type: t,
 		})
 	}
-	var selector domain.InputSelector
-	if cfg.Name == "英雄" {
-		selector = &HumanSelector{}
-	} else {
-		selector = &AiSelector{}
-	}
 	return &Unit{
 		Name: cfg.Name,
 		HP:   cfg.HP,
@@ -54,7 +48,6 @@ func NewUnit(cfg parser.UnitConfig, troopID int) *Unit {
 			Behavior: &state.NormalState{},
 		},
 		TroopID: troopID,
-		Selector: selector,
 	}
 }
 func (u *Unit) GetName() string            { return u.Name }
@@ -109,7 +102,8 @@ func (u *Unit) UnitAction(b domain.BattleContext, chain *action.ActionChain) {
 	fmt.Fprintf(b.GetView()	, "輪到 [%d]%s (HP: %d, MP: %d, STR: %d, State: %s)。\n", u.GetTroopID(), u.GetName(), u.GetHP(), u.GetMP(), u.GetSTR(), u.GetState().String())
 	fmt.Fprint(b.GetView(), "選擇行動:")
 	b.PrintActions(u)
-	idx := u.GetSelector().ActionSelector(len(u.GetActions()))
+	
+	idx := u.Selector.ActionSelector(len(u.Actions))
 	select_action := u.Actions[idx]
 	ctx := &action.ActionContext{
 		Actor:  u,

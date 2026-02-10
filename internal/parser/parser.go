@@ -21,10 +21,10 @@ func Parse(r io.Reader) GameConfig {
 		}
 
 		switch {
-		case strings.HasPrefix(line, "#軍隊1") && strings.HasSuffix(line, "開始"):
+		case strings.HasPrefix(line, "#軍隊-1-開始"):
 			current = &Troop1
 
-		case strings.HasPrefix(line, "#軍隊2") && strings.HasSuffix(line, "開始"):
+		case strings.HasPrefix(line, "#軍隊-2-開始"):
 			current = &Troop2
 
 		case strings.HasPrefix(line, "#軍隊") && strings.HasSuffix(line, "結束"):
@@ -48,7 +48,6 @@ func Parse(r io.Reader) GameConfig {
 				Actions: fields[4:],
 			}
 			*current = append(*current, unit)
-
 		default:
 			line = strings.ReplaceAll(line, ",", " ")
 			fields := strings.Fields(line)
@@ -62,7 +61,6 @@ func Parse(r io.Reader) GameConfig {
 			}
 		}
 	}
-
 	return GameConfig{
 		Troop1: Troop1,
 		Troop2: Troop2,

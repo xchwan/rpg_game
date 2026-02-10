@@ -12,7 +12,6 @@ import (
 )
 
 type Battle struct {
-	Hero   *unit.Unit
 	Troop1 []*unit.Unit
 	Troop2 []*unit.Unit
 	Out    io.Writer
@@ -44,6 +43,7 @@ func NewBattle(troop1Cfg, troop2Cfg []parser.UnitConfig, inputs []int, out io.Wr
 }
 
 func (b *Battle) Run(inputs []int, chain *action.ActionChain) {
+	b.SeletorforBattle()
 	for !b.isEnd() {
 		for _, u := range b.Troop1 {
 			u.UnitTurn(b, chain)
@@ -127,7 +127,7 @@ func (b *Battle) AllAllies(a domain.Actor) []domain.Actor {
 	}
 	res := make([]domain.Actor, 0, len(src))
 	for _, u := range src {
-		if u.HP > 0 {
+		if u.HP > 0{
 			res = append(res, u)
 		}
 	}
@@ -163,7 +163,6 @@ func (b *Battle) ApplyEffect(effect domain.Effect, actor domain.Actor) {
 	// 修改 HP/MP
 	actor.SetHP(actor.GetHP() + effect.HPDelta)
 	actor.SetMP(actor.GetMP() + effect.MPDelta)
-
 	// 新增狀態
 	if effect.State != nil {
 		actor.SetState(effect.State.Type, effect.State.Remain)
@@ -220,5 +219,22 @@ func (b *Battle) PrintTargets(Actors []domain.Actor) {
 			fmt.Fprint(b.Out, " ")
 		}
 		fmt.Fprintf(b.Out, "(%d) [%d]%s", i, a.GetTroopID(), a.GetName())
+	}
+}
+
+func (b *Battle) AddSelector(u *unit.Unit) {
+	if u.Name == "英雄" {
+    	u.Selector = unit.NewHumanSelector(b)
+	} else {
+    	u.Selector = unit.NewAiSelector(b)
+	}
+}
+
+func (b *Battle) SeletorforBattle() {
+	for _, u := range b.Troop1 {
+		b.AddSelector(u)
+	}
+	for _, u := range b.Troop2 {
+		b.AddSelector(u)
 	}
 }

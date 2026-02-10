@@ -35,7 +35,7 @@ func TestGoldenCases(t *testing.T) {
 
 			buf :=&bytes.Buffer{}
 			cfg := parser.Parse(in)
-			game := builder.BuildGame(cfg, buf)
+			game := builder.BuildGame(&cfg, buf)
 			game.Run()
 
 			if strings.TrimSpace(buf.String()) != strings.TrimSpace(string(expected)) {

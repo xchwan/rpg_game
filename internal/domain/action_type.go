@@ -17,7 +17,7 @@ const (
 )
 
 var actionTypeNames = map[ActionType]string{
-	BaseAttack:    "攻擊",
+	BaseAttack:    "普通攻擊",
 	Waterball:     "水球",
 	Fireball:      "火球",
 	SelfHealing:   "自我治療",

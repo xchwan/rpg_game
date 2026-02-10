@@ -8,6 +8,10 @@ type AiSelector struct {
 	cursor int
 }
 
+func NewAiSelector(ctx domain.BattleContext) *AiSelector {
+    return &AiSelector{Battle: ctx, seed: 0, cursor: 0}
+}
+
 func (s *AiSelector) TargetSelector(targetCount int, selectCount int) int { 
 	idx := (s.seed + s.cursor) % selectCount
 	s.cursor++
