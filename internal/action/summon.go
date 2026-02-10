@@ -15,7 +15,7 @@ func (h *SummonHandler) Handle(ctx *ActionContext) bool {
 
 	actorEffect := domain.Effect{
 		MPDelta: -150,
-		Summon: ctx.Actor,
+		Summon:  ctx.Actor,
 	}
 	target := []domain.Actor{}
 	ctx.LogAction(target)

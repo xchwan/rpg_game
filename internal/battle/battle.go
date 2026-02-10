@@ -47,9 +47,15 @@ func (b *Battle) Run(inputs []int, chain *action.ActionChain) {
 	for !b.isEnd() {
 		for _, u := range b.Troop1 {
 			u.UnitTurn(b, chain)
+			if b.isEnd() {
+				break
+			}
 		}
 		for _, u := range b.Troop2 {
 			u.UnitTurn(b, chain)
+			if b.isEnd() {
+				break
+			}
 		}
 	}
 }
@@ -88,11 +94,11 @@ func (b *Battle) SelectEnemy(a domain.Actor, count int) []domain.Actor {
 	fmt.Fprintf(b.Out, "選擇 %d 位目標: ", count)
 	enemies := b.AllEnemies(a)
 	b.PrintTargets(enemies)
-	
+
 	selector := a.GetSelector()
 	selector.BeginSelect()
 	defer selector.EndSelect()
-	
+
 	res := make([]domain.Actor, 0, count)
 	for i := 0; i < count; i++ {
 		idx := selector.TargetSelector(count, len(enemies))
@@ -105,7 +111,7 @@ func (b *Battle) SelectAlly(a domain.Actor, count int) []domain.Actor {
 	fmt.Fprintf(b.Out, "選擇 %d 位目標: ", count)
 	allies := b.AllAllies(a)
 	b.PrintTargets(allies)
-	
+
 	selector := a.GetSelector()
 	selector.BeginSelect()
 	defer selector.EndSelect()
@@ -126,9 +132,11 @@ func (b *Battle) AllAllies(a domain.Actor) []domain.Actor {
 		src = b.Troop2
 	}
 	res := make([]domain.Actor, 0, len(src))
-	for _, u := range src {
-		if u.HP > 0{
-			res = append(res, u)
+	if actor, ok := a.(*unit.Unit); ok {
+		for _, u := range src {
+			if u.HP > 0 && u != actor {
+				res = append(res, u)
+			}
 		}
 	}
 	return res
@@ -157,7 +165,7 @@ func (b *Battle) ApplyEffect(effect domain.Effect, actor domain.Actor) {
 			"[%d]%s 對 [%d]%s 造成 %d 點傷害。\n",
 			effect.Attacker.GetTroopID(), effect.Attacker.GetName(),
 			actor.GetTroopID(), actor.GetName(),
-			effect.HPDelta,
+			-effect.HPDelta,
 		)
 	}
 	// 修改 HP/MP
@@ -167,7 +175,7 @@ func (b *Battle) ApplyEffect(effect domain.Effect, actor domain.Actor) {
 	if effect.State != nil {
 		actor.SetState(effect.State.Type, effect.State.Remain)
 	}
-
+	fmt.Println("kkk")
 	if effect.Curse != nil {
 		actor.SetCurse(effect.Curse)
 	}
@@ -208,8 +216,9 @@ func (b *Battle) PrintActions(u domain.Actor) {
 		if i > 0 {
 			fmt.Fprint(b.Out, " ")
 		}
-		fmt.Fprintf(b.Out, "(%d) [%d]%s", i, u.GetTroopID(), a.String())
+		fmt.Fprintf(b.Out, "(%d) %s", i, a.String())
 	}
+	fmt.Fprintf(b.Out, "\n")
 }
 
 // 選擇目標/xx對...
@@ -220,13 +229,14 @@ func (b *Battle) PrintTargets(Actors []domain.Actor) {
 		}
 		fmt.Fprintf(b.Out, "(%d) [%d]%s", i, a.GetTroopID(), a.GetName())
 	}
+	fmt.Fprintf(b.Out, "\n")
 }
 
 func (b *Battle) AddSelector(u *unit.Unit) {
 	if u.Name == "英雄" {
-    	u.Selector = unit.NewHumanSelector(b)
+		u.Selector = unit.NewHumanSelector(b)
 	} else {
-    	u.Selector = unit.NewAiSelector(b)
+		u.Selector = unit.NewAiSelector(b)
 	}
 }
 

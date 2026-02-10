@@ -13,7 +13,7 @@ func (h *BasicAttackHandler) Handle(ctx *ActionContext) bool {
 		return h.Pass(ctx)
 	}
 	targetEffect := domain.Effect{
-		HPDelta: -ctx.Actor.GetSTR(),
+		HPDelta:  -ctx.Actor.GetSTR(),
 		Attacker: ctx.Actor,
 	}
 	ctx.Actor.ModifyDamage(&targetEffect)

@@ -14,7 +14,7 @@ type Game struct {
 }
 
 func NewGame(cfg *parser.GameConfig, out io.Writer) *Game {
-    b := battle.NewBattle(cfg.Troop1, cfg.Troop2, cfg.Inputs, out)
+	b := battle.NewBattle(cfg.Troop1, cfg.Troop2, cfg.Inputs, out)
 	return &Game{
 		cfg:    *cfg,
 		battle: b,

@@ -1,6 +1,8 @@
 package action
 
 import (
+	"fmt"
+
 	"github.com/xchwan/rpg_game/internal/domain"
 )
 
@@ -27,8 +29,9 @@ func (h *CheerUpHandler) Handle(ctx *ActionContext) bool {
 	target := ctx.Battle.SelectAlly(ctx.Actor, 3)
 
 	ctx.LogAction(target)
+	fmt.Println("xxx")
 	ctx.Battle.ApplyEffects(targetEffect, target)
 	ctx.Battle.ApplyEffect(actorEffect, ctx.Actor)
-
+	fmt.Println("ggg")
 	return true
 }

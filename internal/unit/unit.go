@@ -10,20 +10,20 @@ import (
 )
 
 type Unit struct {
-	Name    string
-	HP      int
-	MP      int
-	STR     int
-	Actions []action.Action
-	State   state.State
-	Sammon  *Unit
-	Curse   []*Unit
-	TroopID int
+	Name     string
+	HP       int
+	MP       int
+	STR      int
+	Actions  []action.Action
+	State    state.State
+	Sammon   *Unit
+	Curse    []*Unit
+	TroopID  int
 	Selector domain.InputSelector
 }
 
 func NewUnit(cfg parser.UnitConfig, troopID int) *Unit {
-	actions := make([]action.Action, 0, len(cfg.Actions) + 1)
+	actions := make([]action.Action, 0, len(cfg.Actions)+1)
 	actions = append(actions, action.Action{
 		Type: domain.BaseAttack,
 	})
@@ -37,10 +37,10 @@ func NewUnit(cfg parser.UnitConfig, troopID int) *Unit {
 		})
 	}
 	return &Unit{
-		Name: cfg.Name,
-		HP:   cfg.HP,
-		MP:   cfg.MP,
-		STR:  cfg.STR,
+		Name:    cfg.Name,
+		HP:      cfg.HP,
+		MP:      cfg.MP,
+		STR:     cfg.STR,
 		Actions: actions,
 		State: state.State{
 			Type:     domain.NormalState,
@@ -97,12 +97,11 @@ func (u *Unit) UnitTurn(b domain.BattleContext, chain *action.ActionChain) {
 	u.HandleUnitDead(b)
 }
 
-
 func (u *Unit) UnitAction(b domain.BattleContext, chain *action.ActionChain) {
-	fmt.Fprintf(b.GetView()	, "輪到 [%d]%s (HP: %d, MP: %d, STR: %d, State: %s)。\n", u.GetTroopID(), u.GetName(), u.GetHP(), u.GetMP(), u.GetSTR(), u.GetState().String())
+	fmt.Fprintf(b.GetView(), "輪到 [%d]%s (HP: %d, MP: %d, STR: %d, State: %s)。\n", u.GetTroopID(), u.GetName(), u.GetHP(), u.GetMP(), u.GetSTR(), u.GetState().String())
 	fmt.Fprint(b.GetView(), "選擇行動:")
 	b.PrintActions(u)
-	
+
 	idx := u.Selector.ActionSelector(len(u.Actions))
 	select_action := u.Actions[idx]
 	ctx := &action.ActionContext{

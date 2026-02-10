@@ -2,6 +2,7 @@ package tests
 
 import (
 	"bytes"
+	"io"
 	"os"
 	"path/filepath"
 	"strings"
@@ -33,9 +34,10 @@ func TestGoldenCases(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			buf :=&bytes.Buffer{}
+			buf := &bytes.Buffer{}
 			cfg := parser.Parse(in)
-			game := builder.BuildGame(&cfg, buf)
+			multiWriter := io.MultiWriter(buf, os.Stdout)
+			game := builder.BuildGame(&cfg, multiWriter)
 			game.Run()
 
 			if strings.TrimSpace(buf.String()) != strings.TrimSpace(string(expected)) {

@@ -7,7 +7,7 @@ type HumanSelector struct {
 }
 
 func NewHumanSelector(ctx domain.BattleContext) *HumanSelector {
-    return &HumanSelector{Battle: ctx}
+	return &HumanSelector{Battle: ctx}
 }
 
 func (s *HumanSelector) TargetSelector(targetCount int, selectCount int) int {
