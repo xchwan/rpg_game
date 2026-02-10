@@ -2,6 +2,13 @@ package domain
 
 import "io"
 
+type InputSelector interface {
+	TargetSelector(int, int) int
+	ActionSelector(int) int
+	BeginSelect()
+	EndSelect()
+}
+
 type Actor interface {
 	GetName() string
 	GetHP() int
@@ -11,9 +18,11 @@ type Actor interface {
 	GetSTR() int
 	GetTroopID() int
 	GetState() StateType
+	GetActions() []ActionType
 	SetState(StateType, int)
 	SetCurse(Actor)
 	ModifyDamage(*Effect)
+	GetSelector() InputSelector
 }
 
 type BattleContext interface {
@@ -24,6 +33,8 @@ type BattleContext interface {
 	AllEnemies(Actor) []Actor
 	ApplyEffect(Effect, Actor)
 	ApplyEffects(Effect, []Actor)
+	PrintActions(Actor)
+	ConsumeInput() int
 }
 
 type Effect struct {
