@@ -30,6 +30,20 @@ var actionTypeNames = map[ActionType]string{
 	OnePunch:      "一拳攻擊",
 }
 
+var ActionMPCost = map[ActionType]int{
+	BaseAttack:    0,
+	CheerUp:       100,
+	Curse:         100,
+	Fireball:      50,
+	OnePunch:      180,
+	Petrochemical: 100,
+	Poison:        80,
+	SelfExplosion: 200,
+	SelfHealing:   50,
+	Summon:        150,
+	Waterball:     50,
+}
+
 var nameToActionType = func() map[string]ActionType {
 	m := make(map[string]ActionType, len(actionTypeNames))
 	for t, name := range actionTypeNames {

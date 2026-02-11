@@ -6,22 +6,8 @@ import (
 	"github.com/xchwan/rpg_game/internal/domain"
 )
 
-var ActionMPCost = map[domain.ActionType]int{
-	domain.BaseAttack:    0,
-	domain.CheerUp:       100,
-	domain.Curse:         100,
-	domain.Fireball:      50,
-	domain.OnePunch:      180,
-	domain.Petrochemical: 100,
-	domain.Poison:        80,
-	domain.SelfExplosion: 200,
-	domain.SelfHealing:   50,
-	domain.Summon:        150,
-	domain.Waterball:     50,
-}
-
 func GetMPCost(t domain.ActionType) int {
-	if cost, ok := ActionMPCost[t]; ok {
+	if cost, ok := domain.ActionMPCost[t]; ok {
 		return cost
 	}
 	return 0
