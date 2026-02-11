@@ -18,7 +18,7 @@ func (h *OnePunchHandler) Handle(ctx *ActionContext) bool {
 	}
 
 	actorEffect := domain.Effect{
-		MPDelta: -180,
+		MPDelta: -ctx.Action.MPCost,
 	}
 
 	ctx.Battle.ApplyEffect(actorEffect, ctx.Actor)

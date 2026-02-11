@@ -23,7 +23,7 @@ func (h *FireballHandler) Handle(ctx *ActionContext) bool {
 		IsDamage: true,
 	}
 	actorEffect := domain.Effect{
-		MPDelta: -50,
+		MPDelta: -ctx.Action.MPCost,
 	}
 
 	target := ctx.Battle.AllEnemies(ctx.Actor)

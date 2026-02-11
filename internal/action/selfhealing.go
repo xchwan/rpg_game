@@ -19,7 +19,7 @@ func (h *SelfHealingHandler) Handle(ctx *ActionContext) bool {
 
 	actorEffect := domain.Effect{
 		HPDelta: 150,
-		MPDelta: -50,
+		MPDelta: -ctx.Action.MPCost,
 	}
 	target := []domain.Actor{}
 	ctx.LogAction(target)

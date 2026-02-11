@@ -25,7 +25,7 @@ func (h *CheerUpHandler) Handle(ctx *ActionContext) bool {
 	}
 
 	actorEffect := domain.Effect{
-		MPDelta: -100,
+		MPDelta: -ctx.Action.MPCost,
 	}
 
 	target := ctx.Battle.SelectAlly(ctx.Actor, 3)

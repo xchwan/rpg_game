@@ -46,12 +46,18 @@ func (b *Battle) Run(inputs []int, chain *action.ActionChain) {
 	b.SeletorforBattle()
 	for {
 		for _, u := range b.Troop1 {
+			if u.HP <= 0 {
+				continue
+			}
 			u.UnitTurn(b, chain)
 			if b.isEnd() {
 				return
 			}
 		}
 		for _, u := range b.Troop2 {
+			if u.HP <= 0 {
+				continue
+			}
 			u.UnitTurn(b, chain)
 			if b.isEnd() {
 				return
@@ -93,8 +99,8 @@ func (b *Battle) GetView() io.Writer {
 func (b *Battle) SelectEnemy(a domain.Actor, count int) []domain.Actor {
 	enemies := b.AllEnemies(a)
 
-	if len(enemies) == 1 && count == 1 {
-		return []domain.Actor{enemies[0]}
+	if len(enemies) <= count {
+		return enemies
 	}
 
 	selector := a.GetSelector()
@@ -116,8 +122,8 @@ func (b *Battle) SelectEnemy(a domain.Actor, count int) []domain.Actor {
 func (b *Battle) SelectAlly(a domain.Actor, count int) []domain.Actor {
 	allies := b.AllAllies(a)
 
-	if len(allies) == 1 && count == 1 {
-		return []domain.Actor{allies[0]}
+	if len(allies) <= count {
+		return allies
 	}
 
 	selector := a.GetSelector()

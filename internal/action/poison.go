@@ -26,7 +26,7 @@ func (h *PoisonHandler) Handle(ctx *ActionContext) bool {
 	}
 
 	actorEffect := domain.Effect{
-		MPDelta: -80,
+		MPDelta: -ctx.Action.MPCost,
 	}
 
 	target := ctx.Battle.SelectEnemy(ctx.Actor, 1)

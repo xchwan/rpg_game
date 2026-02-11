@@ -1,6 +1,8 @@
 package unit
 
-import "github.com/xchwan/rpg_game/internal/domain"
+import (
+	"github.com/xchwan/rpg_game/internal/domain"
+)
 
 type AiSelector struct {
 	Battle domain.BattleContext

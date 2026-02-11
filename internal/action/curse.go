@@ -22,7 +22,7 @@ func (h *CurseHandler) Handle(ctx *ActionContext) bool {
 		Attacker: ctx.Actor,
 	}
 	actorEffect := domain.Effect{
-		MPDelta: -100,
+		MPDelta: -ctx.Action.MPCost,
 	}
 
 	target := ctx.Battle.SelectEnemy(ctx.Actor, 1)

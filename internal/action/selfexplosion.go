@@ -25,7 +25,7 @@ func (h *SelfExplosionHandler) Handle(ctx *ActionContext) bool {
 
 	actorEffect := domain.Effect{
 		HPDelta: -ctx.Actor.GetHP(),
-		MPDelta: 200,
+		MPDelta: -ctx.Action.MPCost,
 	}
 
 	enemies := ctx.Battle.AllEnemies(ctx.Actor)
