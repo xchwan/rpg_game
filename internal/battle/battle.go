@@ -206,7 +206,7 @@ func (b *Battle) ApplyEffect(effect domain.Effect, actor domain.Actor) {
 		if effect.Summon != nil {
 			actions := make([]action.Action, 0, 1)
 			actions = append(actions, action.Action{
-				Type: domain.BaseAttack,
+				Type:   domain.BaseAttack,
 				MPCost: action.GetMPCost(domain.BaseAttack),
 			})
 			u := unit.Unit{

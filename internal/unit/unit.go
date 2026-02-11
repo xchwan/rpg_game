@@ -25,7 +25,7 @@ type Unit struct {
 func NewUnit(cfg parser.UnitConfig, troopID int) *Unit {
 	actions := make([]action.Action, 0, len(cfg.Actions)+1)
 	actions = append(actions, action.Action{
-		Type: domain.BaseAttack,
+		Type:   domain.BaseAttack,
 		MPCost: action.GetMPCost(domain.BaseAttack),
 	})
 	for _, name := range cfg.Actions {
