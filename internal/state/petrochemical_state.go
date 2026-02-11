@@ -4,7 +4,7 @@ import "github.com/xchwan/rpg_game/internal/domain"
 
 type PetrochemicalState struct{}
 
-func (s *PetrochemicalState) BeforeS1(a domain.Actor, b domain.BattleContext) {
+func (s *PetrochemicalState) BeforeAct(a domain.Actor, b domain.BattleContext) {
 }
 
 func (s *PetrochemicalState) CanAct() bool {

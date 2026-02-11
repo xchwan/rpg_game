@@ -91,9 +91,9 @@ func (u *Unit) GetSelector() domain.InputSelector {
 }
 
 func (u *Unit) UnitTurn(b domain.BattleContext, dispatcher *action.ActionDispatcher) {
-	u.State.Behavior.BeforeS1(u, b)
 	fmt.Fprintf(b.GetView(), "輪到 [%d]%s (HP: %d, MP: %d, STR: %d, State: %s)。\n", u.GetTroopID(), u.GetName(), u.GetHP(), u.GetMP(), u.GetSTR(), u.GetState().String())
-	if u.State.Behavior.CanAct() {
+	u.State.Behavior.BeforeAct(u, b)
+	if u.State.Behavior.CanAct() && u.HP > 0 {
 		u.UnitAction(b, dispatcher)
 	}
 	u.HandleUnnormalState()

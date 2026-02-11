@@ -34,6 +34,9 @@ func (h *OnePunchHandler) Handle(ctx *ActionContext) HandleResult {
 			ctx.Battle.ApplyEffect(targetEffect, t)
 		} else if t.GetState() == domain.PoisonedState || t.GetState() == domain.PetrochemicalState {
 			for i := 0; i < 3; i++ {
+				if t.GetHP() <= 0 {
+					break
+				}
 				targetEffect := domain.Effect{
 					HPDelta:  -80,
 					Attacker: ctx.Actor,

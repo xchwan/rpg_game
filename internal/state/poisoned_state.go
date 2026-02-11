@@ -4,7 +4,7 @@ import "github.com/xchwan/rpg_game/internal/domain"
 
 type PoisonedState struct{}
 
-func (s *PoisonedState) BeforeS1(a domain.Actor, b domain.BattleContext) {
+func (s *PoisonedState) BeforeAct(a domain.Actor, b domain.BattleContext) {
 	actorEffect := domain.Effect{
 		HPDelta: -30,
 	}
