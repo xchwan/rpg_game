@@ -13,6 +13,10 @@ func (h *OnePunchHandler) Handle(ctx *ActionContext) bool {
 		return h.Pass(ctx)
 	}
 
+	if !ctx.Verify(ctx.Actor) {
+		return true
+	}
+
 	actorEffect := domain.Effect{
 		MPDelta: -180,
 	}
@@ -26,6 +30,7 @@ func (h *OnePunchHandler) Handle(ctx *ActionContext) bool {
 			targetEffect := domain.Effect{
 				HPDelta:  -300,
 				Attacker: ctx.Actor,
+				IsDamage: true,
 			}
 			ctx.Actor.ModifyDamage(&targetEffect)
 			ctx.Battle.ApplyEffect(targetEffect, t)
@@ -34,6 +39,7 @@ func (h *OnePunchHandler) Handle(ctx *ActionContext) bool {
 				targetEffect := domain.Effect{
 					HPDelta:  -80,
 					Attacker: ctx.Actor,
+					IsDamage: true,
 				}
 				ctx.Actor.ModifyDamage(&targetEffect)
 				ctx.Battle.ApplyEffect(targetEffect, t)
@@ -46,6 +52,7 @@ func (h *OnePunchHandler) Handle(ctx *ActionContext) bool {
 					Remain: 0,
 				},
 				Attacker: ctx.Actor,
+				IsDamage: true,
 			}
 			ctx.Actor.ModifyDamage(&targetEffect)
 			ctx.Battle.ApplyEffect(targetEffect, t)
@@ -53,6 +60,7 @@ func (h *OnePunchHandler) Handle(ctx *ActionContext) bool {
 			targetEffect := domain.Effect{
 				HPDelta:  -100,
 				Attacker: ctx.Actor,
+				IsDamage: true,
 			}
 			ctx.Actor.ModifyDamage(&targetEffect)
 			ctx.Battle.ApplyEffect(targetEffect, t)

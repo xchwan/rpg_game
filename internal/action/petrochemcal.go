@@ -13,6 +13,10 @@ func (h *PetrochemicalHandler) Handle(ctx *ActionContext) bool {
 		return h.Pass(ctx)
 	}
 
+	if !ctx.Verify(ctx.Actor) {
+		return true
+	}
+
 	targetEffect := domain.Effect{
 		State: &domain.State{
 			Type:   domain.PetrochemicalState,

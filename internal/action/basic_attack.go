@@ -12,9 +12,15 @@ func (h *BasicAttackHandler) Handle(ctx *ActionContext) bool {
 	if ctx.Action.Type != domain.BaseAttack {
 		return h.Pass(ctx)
 	}
+
+	if !ctx.Verify(ctx.Actor) {
+		return true
+	}
+
 	targetEffect := domain.Effect{
 		HPDelta:  -ctx.Actor.GetSTR(),
 		Attacker: ctx.Actor,
+		IsDamage: true,
 	}
 	ctx.Actor.ModifyDamage(&targetEffect)
 

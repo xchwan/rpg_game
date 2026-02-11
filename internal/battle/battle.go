@@ -44,17 +44,17 @@ func NewBattle(troop1Cfg, troop2Cfg []parser.UnitConfig, inputs []int, out io.Wr
 
 func (b *Battle) Run(inputs []int, chain *action.ActionChain) {
 	b.SeletorforBattle()
-	for !b.isEnd() {
+	for {
 		for _, u := range b.Troop1 {
 			u.UnitTurn(b, chain)
 			if b.isEnd() {
-				break
+				return
 			}
 		}
 		for _, u := range b.Troop2 {
 			u.UnitTurn(b, chain)
 			if b.isEnd() {
-				break
+				return
 			}
 		}
 	}
@@ -91,11 +91,17 @@ func (b *Battle) GetView() io.Writer {
 }
 
 func (b *Battle) SelectEnemy(a domain.Actor, count int) []domain.Actor {
-	fmt.Fprintf(b.Out, "選擇 %d 位目標: ", count)
 	enemies := b.AllEnemies(a)
-	b.PrintTargets(enemies)
+
+	if len(enemies) == 1 && count == 1 {
+		return []domain.Actor{enemies[0]}
+	}
 
 	selector := a.GetSelector()
+	if selector.RequirePrompt() {
+		fmt.Fprintf(b.Out, "選擇 %d 位目標: ", count)
+		b.PrintTargets(enemies)
+	}
 	selector.BeginSelect()
 	defer selector.EndSelect()
 
@@ -108,11 +114,17 @@ func (b *Battle) SelectEnemy(a domain.Actor, count int) []domain.Actor {
 }
 
 func (b *Battle) SelectAlly(a domain.Actor, count int) []domain.Actor {
-	fmt.Fprintf(b.Out, "選擇 %d 位目標: ", count)
 	allies := b.AllAllies(a)
-	b.PrintTargets(allies)
+
+	if len(allies) == 1 && count == 1 {
+		return []domain.Actor{allies[0]}
+	}
 
 	selector := a.GetSelector()
+	if selector.RequirePrompt() {
+		fmt.Fprintf(b.Out, "選擇 %d 位目標: ", count)
+		b.PrintTargets(allies)
+	}
 	selector.BeginSelect()
 	defer selector.EndSelect()
 
@@ -159,13 +171,17 @@ func (b *Battle) AllEnemies(a domain.Actor) []domain.Actor {
 }
 
 func (b *Battle) ApplyEffect(effect domain.Effect, actor domain.Actor) {
-	if effect.HPDelta < 0 {
+	if effect.IsDamage {
+		damage := -1 * effect.HPDelta
+		if damage < 0 {
+			damage = 0
+		}
 		fmt.Fprintf(
 			b.Out,
 			"[%d]%s 對 [%d]%s 造成 %d 點傷害。\n",
 			effect.Attacker.GetTroopID(), effect.Attacker.GetName(),
 			actor.GetTroopID(), actor.GetName(),
-			-effect.HPDelta,
+			damage,
 		)
 	}
 	// 修改 HP/MP
@@ -175,7 +191,6 @@ func (b *Battle) ApplyEffect(effect domain.Effect, actor domain.Actor) {
 	if effect.State != nil {
 		actor.SetState(effect.State.Type, effect.State.Remain)
 	}
-	fmt.Println("kkk")
 	if effect.Curse != nil {
 		actor.SetCurse(effect.Curse)
 	}

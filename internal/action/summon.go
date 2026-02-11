@@ -13,6 +13,10 @@ func (h *SummonHandler) Handle(ctx *ActionContext) bool {
 		return h.Pass(ctx)
 	}
 
+	if !ctx.Verify(ctx.Actor) {
+		return true
+	}
+
 	actorEffect := domain.Effect{
 		MPDelta: -150,
 		Summon:  ctx.Actor,

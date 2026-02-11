@@ -13,6 +13,10 @@ func (h *SelfHealingHandler) Handle(ctx *ActionContext) bool {
 		return h.Pass(ctx)
 	}
 
+	if !ctx.Verify(ctx.Actor) {
+		return true
+	}
+
 	actorEffect := domain.Effect{
 		HPDelta: 150,
 		MPDelta: -50,

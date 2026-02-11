@@ -7,6 +7,7 @@ type InputSelector interface {
 	ActionSelector(int) int
 	BeginSelect()
 	EndSelect()
+	RequirePrompt() bool
 }
 
 type Actor interface {
@@ -44,6 +45,7 @@ type Effect struct {
 	Curse    Actor
 	Summon   Actor
 	Attacker Actor
+	IsDamage bool
 }
 
 type State struct {

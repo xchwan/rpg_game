@@ -34,6 +34,7 @@ func NewUnit(cfg parser.UnitConfig, troopID int) *Unit {
 		}
 		actions = append(actions, action.Action{
 			Type: t,
+			MPCost: action.GetMPCost(t),
 		})
 	}
 	return &Unit{
@@ -99,7 +100,7 @@ func (u *Unit) UnitTurn(b domain.BattleContext, chain *action.ActionChain) {
 
 func (u *Unit) UnitAction(b domain.BattleContext, chain *action.ActionChain) {
 	fmt.Fprintf(b.GetView(), "輪到 [%d]%s (HP: %d, MP: %d, STR: %d, State: %s)。\n", u.GetTroopID(), u.GetName(), u.GetHP(), u.GetMP(), u.GetSTR(), u.GetState().String())
-	fmt.Fprint(b.GetView(), "選擇行動:")
+	fmt.Fprint(b.GetView(), "選擇行動：")
 	b.PrintActions(u)
 
 	idx := u.Selector.ActionSelector(len(u.Actions))

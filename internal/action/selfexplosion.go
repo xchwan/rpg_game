@@ -13,9 +13,14 @@ func (h *SelfExplosionHandler) Handle(ctx *ActionContext) bool {
 		return h.Pass(ctx)
 	}
 
+	if !ctx.Verify(ctx.Actor) {
+		return true
+	}
+
 	targetEffect := domain.Effect{
 		HPDelta:  -150,
 		Attacker: ctx.Actor,
+		IsDamage: true,
 	}
 
 	actorEffect := domain.Effect{

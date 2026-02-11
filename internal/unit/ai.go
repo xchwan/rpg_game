@@ -31,3 +31,5 @@ func (s *AiSelector) BeginSelect() {
 func (s *AiSelector) EndSelect() {
 	s.seed++
 }
+
+func (s *AiSelector) RequirePrompt() bool    { return false }
