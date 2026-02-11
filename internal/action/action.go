@@ -84,39 +84,35 @@ func (ctx *ActionContext) LogAction(targets []domain.Actor) {
 	}
 }
 
+type HandleResult int
+
+const (
+	NotHandled HandleResult = iota
+	Handled
+	Invalid
+)
+
 type ActionHandler interface {
-	Handle(ctx *ActionContext) bool
-	SetNext(next ActionHandler)
+	Type() domain.ActionType
+	Handle(ctx *ActionContext) HandleResult
 }
 
-type BaseHandler struct {
-	next ActionHandler
+type ActionDispatcher struct {
+	handlers map[domain.ActionType]ActionHandler
 }
 
-func (h *BaseHandler) SetNext(next ActionHandler) {
-	h.next = next
-}
-
-func (h *BaseHandler) Pass(ctx *ActionContext) bool {
-	if h.next != nil {
-		return h.next.Handle(ctx)
+func NewActionDispatcher(handlers ...ActionHandler) *ActionDispatcher {
+	m := make(map[domain.ActionType]ActionHandler)
+	for _, h := range handlers {
+		m[h.Type()] = h
 	}
-	return false
+	return &ActionDispatcher{handlers: m}
 }
 
-type ActionChain struct {
-	head ActionHandler
-}
-
-func NewActionChain(handlers ...ActionHandler) *ActionChain {
-	for i := 0; i < len(handlers)-1; i++ {
-		handlers[i].SetNext(handlers[i+1])
+func (d *ActionDispatcher) Execute(ctx *ActionContext) HandleResult {
+	h, ok := d.handlers[ctx.Action.Type]
+	if !ok {
+		return NotHandled
 	}
-	return &ActionChain{head: handlers[0]}
-}
-
-func (c *ActionChain) Execute(ctx *ActionContext) {
-	if !c.head.Handle(ctx) {
-		return
-	}
+	return h.Handle(ctx)
 }

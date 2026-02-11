@@ -4,17 +4,16 @@ import (
 	"github.com/xchwan/rpg_game/internal/domain"
 )
 
-type CheerUpHandler struct {
-	BaseHandler
+type CheerUpHandler struct{}
+
+func (h *CheerUpHandler) Type() domain.ActionType {
+	return domain.CheerUp
 }
 
-func (h *CheerUpHandler) Handle(ctx *ActionContext) bool {
-	if ctx.Action.Type != domain.CheerUp {
-		return h.Pass(ctx)
-	}
+func (h *CheerUpHandler) Handle(ctx *ActionContext) HandleResult {
 
 	if !ctx.Verify(ctx.Actor) {
-		return true
+		return Invalid
 	}
 
 	targetEffect := domain.Effect{
@@ -33,5 +32,5 @@ func (h *CheerUpHandler) Handle(ctx *ActionContext) bool {
 	ctx.LogAction(target)
 	ctx.Battle.ApplyEffects(targetEffect, target)
 	ctx.Battle.ApplyEffect(actorEffect, ctx.Actor)
-	return true
+	return Handled
 }

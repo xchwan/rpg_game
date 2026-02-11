@@ -90,27 +90,32 @@ func (u *Unit) GetSelector() domain.InputSelector {
 	return u.Selector
 }
 
-func (u *Unit) UnitTurn(b domain.BattleContext, chain *action.ActionChain) {
+func (u *Unit) UnitTurn(b domain.BattleContext, dispatcher *action.ActionDispatcher) {
 	u.State.Behavior.BeforeS1(u, b)
+	fmt.Fprintf(b.GetView(), "輪到 [%d]%s (HP: %d, MP: %d, STR: %d, State: %s)。\n", u.GetTroopID(), u.GetName(), u.GetHP(), u.GetMP(), u.GetSTR(), u.GetState().String())
 	if u.State.Behavior.CanAct() {
-		u.UnitAction(b, chain)
+		u.UnitAction(b, dispatcher)
 	}
 	u.HandleUnnormalState()
 }
 
-func (u *Unit) UnitAction(b domain.BattleContext, chain *action.ActionChain) {
-	fmt.Fprintf(b.GetView(), "輪到 [%d]%s (HP: %d, MP: %d, STR: %d, State: %s)。\n", u.GetTroopID(), u.GetName(), u.GetHP(), u.GetMP(), u.GetSTR(), u.GetState().String())
-	fmt.Fprint(b.GetView(), "選擇行動：")
-	b.PrintActions(u)
+func (u *Unit) UnitAction(b domain.BattleContext, dispatcher *action.ActionDispatcher) {
+	for {
+		fmt.Fprint(b.GetView(), "選擇行動：")
+		b.PrintActions(u)
+		idx := u.Selector.ActionSelector(len(u.Actions))
+		select_action := u.Actions[idx]
+		ctx := &action.ActionContext{
+			Actor:  u,
+			Action: &select_action,
+			Battle: b,
+		}
+		res := dispatcher.Execute(ctx)
 
-	idx := u.Selector.ActionSelector(len(u.Actions))
-	select_action := u.Actions[idx]
-	ctx := &action.ActionContext{
-		Actor:  u,
-		Action: &select_action,
-		Battle: b,
+		if res == action.Handled {
+			return
+		}
 	}
-	chain.Execute(ctx)
 }
 
 func (u *Unit) HandleUnnormalState() {

@@ -4,17 +4,15 @@ import (
 	"github.com/xchwan/rpg_game/internal/domain"
 )
 
-type OnePunchHandler struct {
-	BaseHandler
-}
+type OnePunchHandler struct{}
 
-func (h *OnePunchHandler) Handle(ctx *ActionContext) bool {
-	if ctx.Action.Type != domain.OnePunch {
-		return h.Pass(ctx)
-	}
+func (h *OnePunchHandler) Type() domain.ActionType {
+	return domain.OnePunch
+}
+func (h *OnePunchHandler) Handle(ctx *ActionContext) HandleResult {
 
 	if !ctx.Verify(ctx.Actor) {
-		return true
+		return Invalid
 	}
 
 	actorEffect := domain.Effect{
@@ -66,9 +64,5 @@ func (h *OnePunchHandler) Handle(ctx *ActionContext) bool {
 			ctx.Battle.ApplyEffect(targetEffect, t)
 		}
 	}
-
-	// fmt.Fprintf(ctx.Battle.GetOut(), "[%d]%s 對 ", ctx.Actor.GetTroopID(), ctx.Actor.GetName())
-	// PrintTargets(ctx.Battle.GetOut(), target)
-	// fmt.Fprintf(ctx.Battle.GetOut(), " 使用了 %s\n", ctx.Action.Type.String())
-	return true
+	return Handled
 }

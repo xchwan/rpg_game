@@ -4,17 +4,15 @@ import (
 	"github.com/xchwan/rpg_game/internal/domain"
 )
 
-type CurseHandler struct {
-	BaseHandler
-}
+type CurseHandler struct{}
 
-func (h *CurseHandler) Handle(ctx *ActionContext) bool {
-	if ctx.Action.Type != domain.Curse {
-		return h.Pass(ctx)
-	}
+func (h *CurseHandler) Type() domain.ActionType {
+	return domain.Curse
+}
+func (h *CurseHandler) Handle(ctx *ActionContext) HandleResult {
 
 	if !ctx.Verify(ctx.Actor) {
-		return true
+		return Invalid
 	}
 
 	targetEffect := domain.Effect{
@@ -29,5 +27,5 @@ func (h *CurseHandler) Handle(ctx *ActionContext) bool {
 	ctx.LogAction(target)
 	ctx.Battle.ApplyEffects(targetEffect, target)
 	ctx.Battle.ApplyEffect(actorEffect, ctx.Actor)
-	return true
+	return Handled
 }

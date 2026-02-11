@@ -23,7 +23,7 @@ func NewGame(cfg *parser.GameConfig, out io.Writer) *Game {
 
 // 之後你會換成真正 battle 邏輯
 func (g *Game) Run() {
-	chain := action.NewActionChain(
+	dispatcher := action.NewActionDispatcher(
 		&action.BasicAttackHandler{},
 		&action.CheerUpHandler{},
 		&action.CurseHandler{},
@@ -36,5 +36,5 @@ func (g *Game) Run() {
 		&action.SummonHandler{},
 		&action.WaterballHandler{},
 	)
-	g.battle.Run(g.cfg.Inputs, chain)
+	g.battle.Run(g.cfg.Inputs, dispatcher)
 }

@@ -4,17 +4,16 @@ import (
 	"github.com/xchwan/rpg_game/internal/domain"
 )
 
-type FireballHandler struct {
-	BaseHandler
+type FireballHandler struct{}
+
+func (h *FireballHandler) Type() domain.ActionType {
+	return domain.Fireball
 }
 
-func (h *FireballHandler) Handle(ctx *ActionContext) bool {
-	if ctx.Action.Type != domain.Fireball {
-		return h.Pass(ctx)
-	}
+func (h *FireballHandler) Handle(ctx *ActionContext) HandleResult {
 
 	if !ctx.Verify(ctx.Actor) {
-		return true
+		return Invalid
 	}
 
 	targetEffect := domain.Effect{
@@ -33,5 +32,5 @@ func (h *FireballHandler) Handle(ctx *ActionContext) bool {
 	ctx.Battle.ApplyEffects(targetEffect, target)
 	ctx.Battle.ApplyEffect(actorEffect, ctx.Actor)
 
-	return true
+	return Handled
 }

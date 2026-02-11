@@ -42,7 +42,7 @@ func NewBattle(troop1Cfg, troop2Cfg []parser.UnitConfig, inputs []int, out io.Wr
 	}
 }
 
-func (b *Battle) Run(inputs []int, chain *action.ActionChain) {
+func (b *Battle) Run(inputs []int, dispatcher *action.ActionDispatcher) {
 	b.SeletorforBattle()
 	battleTroops := b.AllUnits()
 	for {
@@ -51,7 +51,7 @@ func (b *Battle) Run(inputs []int, chain *action.ActionChain) {
 			if u.HP <= 0 {
 				continue
 			}
-			u.UnitTurn(b, chain)
+			u.UnitTurn(b, dispatcher)
 			if b.isEnd() {
 				return
 			}
@@ -62,10 +62,10 @@ func (b *Battle) Run(inputs []int, chain *action.ActionChain) {
 
 func (b *Battle) isEnd() bool {
 	if b.isTroopDead(b.Troop1) {
-		fmt.Fprintln(b.Out, "你失敗了!")
+		fmt.Fprintln(b.Out, "你失敗了！")
 		return true
 	} else if b.isTroopDead(b.Troop2) {
-		fmt.Fprintln(b.Out, "你獲勝了!")
+		fmt.Fprintln(b.Out, "你獲勝了！")
 		return true
 	}
 	return false
@@ -251,7 +251,7 @@ func (b *Battle) HandleDead(actor domain.Actor) {
 			}
 			if u.Curse != nil {
 				for _, c := range u.Curse {
-					c.MP += u.MP
+					c.HP += u.MP
 				}
 			}
 		}

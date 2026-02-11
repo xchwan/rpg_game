@@ -4,17 +4,15 @@ import (
 	"github.com/xchwan/rpg_game/internal/domain"
 )
 
-type WaterballHandler struct {
-	BaseHandler
-}
+type WaterballHandler struct{}
 
-func (h *WaterballHandler) Handle(ctx *ActionContext) bool {
-	if ctx.Action.Type != domain.Waterball {
-		return h.Pass(ctx)
-	}
+func (h *WaterballHandler) Type() domain.ActionType {
+	return domain.Waterball
+}
+func (h *WaterballHandler) Handle(ctx *ActionContext) HandleResult {
 
 	if !ctx.Verify(ctx.Actor) {
-		return true
+		return Invalid
 	}
 
 	targetEffect := domain.Effect{
@@ -32,11 +30,6 @@ func (h *WaterballHandler) Handle(ctx *ActionContext) bool {
 	ctx.LogAction(target)
 	ctx.Battle.ApplyEffects(targetEffect, target)
 	ctx.Battle.ApplyEffect(actorEffect, ctx.Actor)
-	// fmt.Fprintf(ctx.Battle.GetOut(), "[%d]%s 對 ", ctx.Actor.GetTroopID(), ctx.Actor.GetName())
-	// PrintTargets(ctx.Battle.GetOut(), target)
-	// fmt.Fprintf(ctx.Battle.GetOut(), " 使用了 %s\n", ctx.Action.Type.String())
 
-	// PrintDamage(ctx.Battle.GetOut(), ctx.Actor, target[0], 120)
-
-	return true
+	return Handled
 }

@@ -4,17 +4,16 @@ import (
 	"github.com/xchwan/rpg_game/internal/domain"
 )
 
-type BasicAttackHandler struct {
-	BaseHandler
+type BasicAttackHandler struct{}
+
+func (h *BasicAttackHandler) Type() domain.ActionType {
+	return domain.BaseAttack
 }
 
-func (h *BasicAttackHandler) Handle(ctx *ActionContext) bool {
-	if ctx.Action.Type != domain.BaseAttack {
-		return h.Pass(ctx)
-	}
+func (h *BasicAttackHandler) Handle(ctx *ActionContext) HandleResult {
 
 	if !ctx.Verify(ctx.Actor) {
-		return true
+		return Invalid
 	}
 
 	targetEffect := domain.Effect{
@@ -27,5 +26,5 @@ func (h *BasicAttackHandler) Handle(ctx *ActionContext) bool {
 	target := ctx.Battle.SelectEnemy(ctx.Actor, 1)
 	ctx.LogAction(target)
 	ctx.Battle.ApplyEffects(targetEffect, target)
-	return true
+	return Handled
 }

@@ -4,17 +4,15 @@ import (
 	"github.com/xchwan/rpg_game/internal/domain"
 )
 
-type SummonHandler struct {
-	BaseHandler
-}
+type SummonHandler struct{}
 
-func (h *SummonHandler) Handle(ctx *ActionContext) bool {
-	if ctx.Action.Type != domain.Summon {
-		return h.Pass(ctx)
-	}
+func (h *SummonHandler) Type() domain.ActionType {
+	return domain.Summon
+}
+func (h *SummonHandler) Handle(ctx *ActionContext) HandleResult {
 
 	if !ctx.Verify(ctx.Actor) {
-		return true
+		return Invalid
 	}
 
 	actorEffect := domain.Effect{
@@ -25,5 +23,5 @@ func (h *SummonHandler) Handle(ctx *ActionContext) bool {
 	ctx.LogAction(target)
 	ctx.Battle.ApplyEffect(actorEffect, ctx.Actor)
 
-	return true
+	return Handled
 }

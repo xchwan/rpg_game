@@ -4,17 +4,15 @@ import (
 	"github.com/xchwan/rpg_game/internal/domain"
 )
 
-type PetrochemicalHandler struct {
-	BaseHandler
-}
+type PetrochemicalHandler struct{}
 
-func (h *PetrochemicalHandler) Handle(ctx *ActionContext) bool {
-	if ctx.Action.Type != domain.Petrochemical {
-		return h.Pass(ctx)
-	}
+func (h *PetrochemicalHandler) Type() domain.ActionType {
+	return domain.Petrochemical
+}
+func (h *PetrochemicalHandler) Handle(ctx *ActionContext) HandleResult {
 
 	if !ctx.Verify(ctx.Actor) {
-		return true
+		return Invalid
 	}
 
 	targetEffect := domain.Effect{
@@ -32,8 +30,5 @@ func (h *PetrochemicalHandler) Handle(ctx *ActionContext) bool {
 	ctx.LogAction(target)
 	ctx.Battle.ApplyEffects(targetEffect, target)
 	ctx.Battle.ApplyEffect(actorEffect, ctx.Actor)
-	// fmt.Fprintf(ctx.Battle.GetOut(), "[%d]%s 對 ", ctx.Actor.GetTroopID(), ctx.Actor.GetName())
-	// PrintTargets(ctx.Battle.GetOut(), target)
-	// fmt.Fprintf(ctx.Battle.GetOut(), " 使用了 %s\n", ctx.Action.Type.String())
-	return true
+	return Handled
 }

@@ -4,17 +4,15 @@ import (
 	"github.com/xchwan/rpg_game/internal/domain"
 )
 
-type SelfHealingHandler struct {
-	BaseHandler
-}
+type SelfHealingHandler struct{}
 
-func (h *SelfHealingHandler) Handle(ctx *ActionContext) bool {
-	if ctx.Action.Type != domain.SelfHealing {
-		return h.Pass(ctx)
-	}
+func (h *SelfHealingHandler) Type() domain.ActionType {
+	return domain.SelfHealing
+}
+func (h *SelfHealingHandler) Handle(ctx *ActionContext) HandleResult {
 
 	if !ctx.Verify(ctx.Actor) {
-		return true
+		return Invalid
 	}
 
 	actorEffect := domain.Effect{
@@ -24,8 +22,6 @@ func (h *SelfHealingHandler) Handle(ctx *ActionContext) bool {
 	target := []domain.Actor{}
 	ctx.LogAction(target)
 	ctx.Battle.ApplyEffect(actorEffect, ctx.Actor)
-	// fmt.Fprintf(ctx.Battle.GetOut(), "[%d]%s", ctx.Actor.GetTroopID(), ctx.Actor.GetName())
-	// fmt.Fprintf(ctx.Battle.GetOut(), " 使用了 %s\n", ctx.Action.Type.String())
 
-	return true
+	return Handled
 }
