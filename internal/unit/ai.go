@@ -34,4 +34,4 @@ func (s *AiSelector) EndSelect() {
 	s.seed++
 }
 
-func (s *AiSelector) RequirePrompt() bool    { return false }
+func (s *AiSelector) RequirePrompt() bool { return false }

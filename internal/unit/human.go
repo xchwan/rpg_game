@@ -18,6 +18,6 @@ func (s *HumanSelector) ActionSelector(count int) int {
 	return s.Battle.ConsumeInput()
 }
 
-func (s *HumanSelector) BeginSelect() {}
-func (s *HumanSelector) EndSelect()   {}
+func (s *HumanSelector) BeginSelect()        {}
+func (s *HumanSelector) EndSelect()          {}
 func (s *HumanSelector) RequirePrompt() bool { return true }

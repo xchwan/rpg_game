@@ -26,6 +26,7 @@ func NewUnit(cfg parser.UnitConfig, troopID int) *Unit {
 	actions := make([]action.Action, 0, len(cfg.Actions)+1)
 	actions = append(actions, action.Action{
 		Type: domain.BaseAttack,
+		MPCost: action.GetMPCost(domain.BaseAttack),
 	})
 	for _, name := range cfg.Actions {
 		t, ok := domain.ParseActionType(name)
@@ -33,7 +34,7 @@ func NewUnit(cfg parser.UnitConfig, troopID int) *Unit {
 			continue
 		}
 		actions = append(actions, action.Action{
-			Type: t,
+			Type:   t,
 			MPCost: action.GetMPCost(t),
 		})
 	}
@@ -95,7 +96,6 @@ func (u *Unit) UnitTurn(b domain.BattleContext, chain *action.ActionChain) {
 		u.UnitAction(b, chain)
 	}
 	u.HandleUnnormalState()
-	u.HandleUnitDead(b)
 }
 
 func (u *Unit) UnitAction(b domain.BattleContext, chain *action.ActionChain) {
@@ -118,20 +118,6 @@ func (u *Unit) HandleUnnormalState() {
 		u.State.Remain--
 		if u.State.Remain == 0 {
 			u.SetState(domain.NormalState, 0)
-		}
-	}
-}
-
-func (u *Unit) HandleUnitDead(b domain.BattleContext) {
-	if u.HP <= 0 {
-		fmt.Fprintf(b.GetView(), "[%d]%s 死亡。\n", u.TroopID, u.Name)
-		if u.Sammon != nil && u.Sammon.HP > 0 {
-			u.Sammon.HP += 30
-		}
-		if u.Curse != nil {
-			for _, c := range u.Curse {
-				c.MP += u.MP
-			}
 		}
 	}
 }

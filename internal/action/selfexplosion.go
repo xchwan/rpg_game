@@ -30,7 +30,7 @@ func (h *SelfExplosionHandler) Handle(ctx *ActionContext) bool {
 
 	enemies := ctx.Battle.AllEnemies(ctx.Actor)
 	allies := ctx.Battle.AllAllies(ctx.Actor)
-	target := append(enemies, allies...)
+	target := append(allies, enemies...)
 	ctx.Actor.ModifyDamage(&targetEffect)
 	ctx.LogAction(target)
 	ctx.Battle.ApplyEffects(targetEffect, target)

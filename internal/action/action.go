@@ -7,17 +7,17 @@ import (
 )
 
 var ActionMPCost = map[domain.ActionType]int{
-	domain.BaseAttack: 0,
-	domain.CheerUp:   100,
-	domain.Curse:       100,
-	domain.Fireball:    50,
-	domain.OnePunch:    180,
+	domain.BaseAttack:    0,
+	domain.CheerUp:       100,
+	domain.Curse:         100,
+	domain.Fireball:      50,
+	domain.OnePunch:      180,
 	domain.Petrochemical: 100,
-	domain.Poison:      80,
+	domain.Poison:        80,
 	domain.SelfExplosion: 200,
-	domain.SelfHealing: 50,
-	domain.Summon:      150,
-	domain.Waterball:   50,
+	domain.SelfHealing:   50,
+	domain.Summon:        150,
+	domain.Waterball:     50,
 }
 
 func GetMPCost(t domain.ActionType) int {
@@ -28,10 +28,9 @@ func GetMPCost(t domain.ActionType) int {
 }
 
 type Action struct {
-	Type domain.ActionType
+	Type   domain.ActionType
 	MPCost int
 }
-
 
 type ActionContext struct {
 	Actor  domain.Actor
@@ -42,7 +41,7 @@ type ActionContext struct {
 func (ctx *ActionContext) Verify(actor domain.Actor) bool {
 	v := ctx.Battle.GetView()
 	if ctx.Action.MPCost > actor.GetMP() {
-		fmt.Fprintf(v, "你缺乏 MP，不能進行此行動\n")
+		fmt.Fprintf(v, "你缺乏 MP，不能進行此行動。\n")
 		return false
 	}
 	return true

@@ -44,8 +44,10 @@ func NewBattle(troop1Cfg, troop2Cfg []parser.UnitConfig, inputs []int, out io.Wr
 
 func (b *Battle) Run(inputs []int, chain *action.ActionChain) {
 	b.SeletorforBattle()
+	battleTroops := b.AllUnits()
 	for {
-		for _, u := range b.Troop1 {
+		for i := 0; i < len(battleTroops); i++ {
+			u := battleTroops[i]
 			if u.HP <= 0 {
 				continue
 			}
@@ -53,15 +55,7 @@ func (b *Battle) Run(inputs []int, chain *action.ActionChain) {
 			if b.isEnd() {
 				return
 			}
-		}
-		for _, u := range b.Troop2 {
-			if u.HP <= 0 {
-				continue
-			}
-			u.UnitTurn(b, chain)
-			if b.isEnd() {
-				return
-			}
+			battleTroops = b.AllUnits()
 		}
 	}
 }
@@ -176,6 +170,13 @@ func (b *Battle) AllEnemies(a domain.Actor) []domain.Actor {
 	return res
 }
 
+func (b *Battle) AllUnits() []*unit.Unit {
+	res := make([]*unit.Unit, 0, len(b.Troop1)+len(b.Troop2))
+	res = append(res, b.Troop1...)
+	res = append(res, b.Troop2...)
+	return res
+}
+
 func (b *Battle) ApplyEffect(effect domain.Effect, actor domain.Actor) {
 	if effect.IsDamage {
 		damage := -1 * effect.HPDelta
@@ -203,18 +204,26 @@ func (b *Battle) ApplyEffect(effect domain.Effect, actor domain.Actor) {
 	// 處理召喚
 	if a, ok := actor.(*unit.Unit); ok {
 		if effect.Summon != nil {
+			actions := make([]action.Action, 0, 1)
+			actions = append(actions, action.Action{
+				Type: domain.BaseAttack,
+				MPCost: action.GetMPCost(domain.BaseAttack),
+			})
 			u := unit.Unit{
 				Name:    "Slime",
 				HP:      100,
 				MP:      0,
 				STR:     50,
-				Actions: []action.Action{},
+				Actions: actions,
 				State: state.State{
-					Type: domain.NormalState,
+					Type:     domain.NormalState,
+					Remain:   0,
+					Behavior: &state.NormalState{},
 				},
 				TroopID: actor.GetTroopID(),
 				Sammon:  a,
 			}
+			b.AddSelector(&u)
 			switch actor.GetTroopID() {
 			case 1:
 				b.Troop1 = append(b.Troop1, &u)
@@ -223,11 +232,29 @@ func (b *Battle) ApplyEffect(effect domain.Effect, actor domain.Actor) {
 			}
 		}
 	}
+	// 處理死亡
+	b.HandleDead(actor)
 }
 
 func (b *Battle) ApplyEffects(effect domain.Effect, targets []domain.Actor) {
 	for _, t := range targets {
 		b.ApplyEffect(effect, t)
+	}
+}
+
+func (b *Battle) HandleDead(actor domain.Actor) {
+	if u, ok := actor.(*unit.Unit); ok {
+		if u.HP <= 0 {
+			fmt.Fprintf(b.GetView(), "[%d]%s 死亡。\n", u.TroopID, u.Name)
+			if u.Sammon != nil && u.Sammon.HP > 0 {
+				u.Sammon.HP += 30
+			}
+			if u.Curse != nil {
+				for _, c := range u.Curse {
+					c.MP += u.MP
+				}
+			}
+		}
 	}
 }
 
