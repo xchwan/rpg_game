@@ -10,6 +10,12 @@ func (s *CheerUpState) CanAct() bool {
 	return true
 }
 
-func (s *CheerUpState) ModifyDamage(e *domain.Effect) {
-	e.HPDelta -= 50
+func (s *CheerUpState) ModifyDamage(base int) int {
+	return base - 50
+}
+
+func (s *CheerUpState) OnOnePunch(t domain.Actor, b domain.BattleContext, ectx *domain.EffectContext) {
+	ectx.BaseDamage = 100
+	t.SetHP(t.GetHP() - 100)
+	t.SetState(domain.NormalState, 0)
 }

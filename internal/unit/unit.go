@@ -80,10 +80,21 @@ func (u *Unit) SetCurse(curse domain.Actor) {
 	}
 }
 
-func (u *Unit) ModifyDamage(effect *domain.Effect) {
-	if u.State.Behavior != nil {
-		u.State.Behavior.ModifyDamage(effect)
+func (u *Unit) SetSammon(sammon domain.Actor) {
+	if a, ok := sammon.(*Unit); ok {
+		u.Sammon = a
 	}
+}
+
+func (u *Unit) GetStateBehavior() domain.StateBehavior {
+	return u.State.Behavior
+}
+
+func (u *Unit) ModifyDamage(base int) int {
+	if u.State.Behavior != nil {
+		return u.State.Behavior.ModifyDamage(base)
+	}
+	return base
 }
 
 func (u *Unit) GetSelector() domain.InputSelector {

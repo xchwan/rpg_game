@@ -2,6 +2,7 @@ package action
 
 import (
 	"github.com/xchwan/rpg_game/internal/domain"
+	"github.com/xchwan/rpg_game/internal/effect"
 )
 
 type SelfHealingHandler struct{}
@@ -15,13 +16,19 @@ func (h *SelfHealingHandler) Handle(ctx *ActionContext) HandleResult {
 		return Invalid
 	}
 
-	actorEffect := domain.Effect{
-		HPDelta: 150,
-		MPDelta: -ctx.Action.MPCost,
+	ectx := &domain.EffectContext{}
+
+	actorEffect := []domain.Effect{
+		&effect.HpDeltaEffect{
+			DeltaHP: 150,
+		},
+		&effect.MpDeltaEffect{
+			DeltaMP: -ctx.Action.MPCost,
+		},
 	}
 	target := []domain.Actor{}
 	ctx.LogAction(target)
-	ctx.Battle.ApplyEffect(actorEffect, ctx.Actor)
+	ctx.Battle.ApplyEffect(actorEffect, ctx.Actor, ectx)
 
 	return Handled
 }

@@ -2,6 +2,7 @@ package action
 
 import (
 	"github.com/xchwan/rpg_game/internal/domain"
+	"github.com/xchwan/rpg_game/internal/effect"
 )
 
 type OnePunchHandler struct{}
@@ -15,57 +16,31 @@ func (h *OnePunchHandler) Handle(ctx *ActionContext) HandleResult {
 		return Invalid
 	}
 
-	actorEffect := domain.Effect{
-		MPDelta: -ctx.Action.MPCost,
+	ectx := &domain.EffectContext{}
+
+	actorEffect := []domain.Effect{
+		&effect.MpDeltaEffect{
+			DeltaMP: -ctx.Action.MPCost,
+		},
 	}
 
-	ctx.Battle.ApplyEffect(actorEffect, ctx.Actor)
+	ctx.Battle.ApplyEffect(actorEffect, ctx.Actor, ectx)
 
 	target := ctx.Battle.SelectEnemy(ctx.Actor, 1)
-	ctx.LogAction(target)
-	for _, t := range target {
-		if t.GetHP() >= 500 {
-			targetEffect := domain.Effect{
-				HPDelta:  -300,
-				Attacker: ctx.Actor,
-				IsDamage: true,
-			}
-			ctx.Actor.ModifyDamage(&targetEffect)
-			ctx.Battle.ApplyEffect(targetEffect, t)
-		} else if t.GetState() == domain.PoisonedState || t.GetState() == domain.PetrochemicalState {
-			for i := 0; i < 3; i++ {
-				if t.GetHP() <= 0 {
-					break
-				}
-				targetEffect := domain.Effect{
-					HPDelta:  -80,
-					Attacker: ctx.Actor,
-					IsDamage: true,
-				}
-				ctx.Actor.ModifyDamage(&targetEffect)
-				ctx.Battle.ApplyEffect(targetEffect, t)
-			}
-		} else if t.GetState() == domain.CheerUpState {
-			targetEffect := domain.Effect{
-				HPDelta: -100,
-				State: &domain.State{
-					Type:   domain.NormalState,
-					Remain: 0,
-				},
-				Attacker: ctx.Actor,
-				IsDamage: true,
-			}
-			ctx.Actor.ModifyDamage(&targetEffect)
-			ctx.Battle.ApplyEffect(targetEffect, t)
-		} else {
-			targetEffect := domain.Effect{
-				HPDelta:  -100,
-				Attacker: ctx.Actor,
-				IsDamage: true,
-			}
-			ctx.Actor.ModifyDamage(&targetEffect)
-			ctx.Battle.ApplyEffect(targetEffect, t)
-		}
+
+	targetEffect := []domain.Effect{
+		&effect.OnePunchEffect{
+			Targets: target,
+		},
+		&effect.StateModifyEffect{},
+		&effect.AttackerEffect{
+			Attacker: ctx.Actor,
+			Actor:    target,
+		},
 	}
+	//三連擊待處理
+	ctx.LogAction(target)
+
+	ctx.Battle.ApplyEffects(targetEffect, target, ectx)
 	return Handled
 }

@@ -177,68 +177,16 @@ func (b *Battle) AllUnits() []*unit.Unit {
 	return res
 }
 
-func (b *Battle) ApplyEffect(effect domain.Effect, actor domain.Actor) {
-	if effect.IsDamage {
-		damage := -1 * effect.HPDelta
-		if damage < 0 {
-			damage = 0
-		}
-		fmt.Fprintf(
-			b.Out,
-			"[%d]%s 對 [%d]%s 造成 %d 點傷害。\n",
-			effect.Attacker.GetTroopID(), effect.Attacker.GetName(),
-			actor.GetTroopID(), actor.GetName(),
-			damage,
-		)
+func (b *Battle) ApplyEffect(effects []domain.Effect, actor domain.Actor, ectx *domain.EffectContext) {
+	for _, e := range effects {
+		e.Apply(actor, b, ectx)
 	}
-	// 修改 HP/MP
-	actor.SetHP(actor.GetHP() + effect.HPDelta)
-	actor.SetMP(actor.GetMP() + effect.MPDelta)
-	// 新增狀態
-	if effect.State != nil {
-		actor.SetState(effect.State.Type, effect.State.Remain)
-	}
-	if effect.Curse != nil {
-		actor.SetCurse(effect.Curse)
-	}
-	// 處理召喚
-	if a, ok := actor.(*unit.Unit); ok {
-		if effect.Summon != nil {
-			actions := make([]action.Action, 0, 1)
-			actions = append(actions, action.Action{
-				Type:   domain.BaseAttack,
-				MPCost: action.GetMPCost(domain.BaseAttack),
-			})
-			u := unit.Unit{
-				Name:    "Slime",
-				HP:      100,
-				MP:      0,
-				STR:     50,
-				Actions: actions,
-				State: state.State{
-					Type:     domain.NormalState,
-					Remain:   0,
-					Behavior: &state.NormalState{},
-				},
-				TroopID: actor.GetTroopID(),
-				Sammon:  a,
-			}
-			b.AddSelector(&u)
-			switch actor.GetTroopID() {
-			case 1:
-				b.Troop1 = append(b.Troop1, &u)
-			case 2:
-				b.Troop2 = append(b.Troop2, &u)
-			}
-		}
-	}
-	// 處理死亡
 	b.HandleDead(actor)
 }
 
-func (b *Battle) ApplyEffects(effect domain.Effect, targets []domain.Actor) {
+func (b *Battle) ApplyEffects(effects []domain.Effect, targets []domain.Actor, ectx *domain.EffectContext) {
 	for _, t := range targets {
-		b.ApplyEffect(effect, t)
+		b.ApplyEffect(effects, t, ectx)
 	}
 }
 
@@ -295,4 +243,53 @@ func (b *Battle) SeletorforBattle() {
 	for _, u := range b.Troop2 {
 		b.AddSelector(u)
 	}
+}
+
+func (b *Battle) AddUnit(actor domain.Actor) {
+	u := actor.(*unit.Unit)
+	b.AddSelector(u)
+	switch u.TroopID {
+	case 1:
+		b.Troop1 = append(b.Troop1, u)
+	case 2:
+		b.Troop2 = append(b.Troop2, u)
+	}
+}
+
+func (b *Battle) WriteAttackLog(actors []domain.Actor, attacker domain.Actor, damage int) {
+	for _, a := range actors {
+		fmt.Fprintf(
+			b.Out,
+			"[%d]%s 對 [%d]%s 造成 %d 點傷害。\n",
+			attacker.GetTroopID(), attacker.GetName(),
+			a.GetTroopID(), a.GetName(),
+			damage,
+		)
+	}
+}
+
+func (b *Battle) CreateUnit(Actor domain.Actor) domain.Actor {
+	if a, ok := Actor.(*unit.Unit); ok {
+		actions := make([]action.Action, 0, 1)
+		actions = append(actions, action.Action{
+			Type:   domain.BaseAttack,
+			MPCost: action.GetMPCost(domain.BaseAttack),
+		})
+		u := unit.Unit{
+			Name:    "Slime",
+			HP:      100,
+			MP:      0,
+			STR:     50,
+			Actions: actions,
+			State: state.State{
+				Type:     domain.NormalState,
+				Remain:   0,
+				Behavior: &state.NormalState{},
+			},
+			TroopID: Actor.GetTroopID(),
+			Sammon:  a,
+		}
+		return &u
+	}
+	return nil
 }

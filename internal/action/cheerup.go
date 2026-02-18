@@ -2,6 +2,7 @@ package action
 
 import (
 	"github.com/xchwan/rpg_game/internal/domain"
+	"github.com/xchwan/rpg_game/internal/effect"
 )
 
 type CheerUpHandler struct{}
@@ -16,21 +17,25 @@ func (h *CheerUpHandler) Handle(ctx *ActionContext) HandleResult {
 		return Invalid
 	}
 
-	targetEffect := domain.Effect{
-		State: &domain.State{
+	ectx := &domain.EffectContext{}
+
+	targetEffect := []domain.Effect{
+		&effect.StateEffect{
 			Type:   domain.CheerUpState,
 			Remain: 3,
 		},
 	}
 
-	actorEffect := domain.Effect{
-		MPDelta: -ctx.Action.MPCost,
+	actorEffect := []domain.Effect{
+		&effect.MpDeltaEffect{
+			DeltaMP: -ctx.Action.MPCost,
+		},
 	}
 
 	target := ctx.Battle.SelectAlly(ctx.Actor, 3)
 
 	ctx.LogAction(target)
-	ctx.Battle.ApplyEffects(targetEffect, target)
-	ctx.Battle.ApplyEffect(actorEffect, ctx.Actor)
+	ctx.Battle.ApplyEffects(targetEffect, target, ectx)
+	ctx.Battle.ApplyEffect(actorEffect, ctx.Actor, ectx)
 	return Handled
 }

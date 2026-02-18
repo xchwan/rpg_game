@@ -2,6 +2,7 @@ package action
 
 import (
 	"github.com/xchwan/rpg_game/internal/domain"
+	"github.com/xchwan/rpg_game/internal/effect"
 )
 
 type SelfExplosionHandler struct{}
@@ -15,24 +16,38 @@ func (h *SelfExplosionHandler) Handle(ctx *ActionContext) HandleResult {
 		return Invalid
 	}
 
-	targetEffect := domain.Effect{
-		HPDelta:  -150,
-		Attacker: ctx.Actor,
-		IsDamage: true,
+	ectx := &domain.EffectContext{
+		BaseDamage: -150,
 	}
 
-	actorEffect := domain.Effect{
-		HPDelta: -ctx.Actor.GetHP(),
-		MPDelta: -ctx.Action.MPCost,
-	}
 
 	enemies := ctx.Battle.AllEnemies(ctx.Actor)
 	allies := ctx.Battle.AllAllies(ctx.Actor)
 	target := append(allies, enemies...)
-	ctx.Actor.ModifyDamage(&targetEffect)
+
+	targetEffect := []domain.Effect{
+		&effect.HpDeltaEffect{
+			DeltaHP: ectx.BaseDamage,
+		},
+		&effect.StateModifyEffect{},
+		&effect.AttackerEffect{
+			Attacker: ctx.Actor,
+			Actor:    target,
+		},
+	}
+
+	actorEffect := []domain.Effect{
+		&effect.MpDeltaEffect{
+			DeltaMP: -ctx.Action.MPCost,
+		},
+		&effect.HpDeltaEffect{
+			DeltaHP: -ctx.Actor.GetHP(),
+		},
+	}
+
 	ctx.LogAction(target)
-	ctx.Battle.ApplyEffects(targetEffect, target)
-	ctx.Battle.ApplyEffect(actorEffect, ctx.Actor)
+	ctx.Battle.ApplyEffects(targetEffect, target, ectx)
+	ctx.Battle.ApplyEffect(actorEffect, ctx.Actor, ectx)
 
 	return Handled
 }

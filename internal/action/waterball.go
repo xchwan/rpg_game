@@ -2,6 +2,7 @@ package action
 
 import (
 	"github.com/xchwan/rpg_game/internal/domain"
+	"github.com/xchwan/rpg_game/internal/effect"
 )
 
 type WaterballHandler struct{}
@@ -15,21 +16,33 @@ func (h *WaterballHandler) Handle(ctx *ActionContext) HandleResult {
 		return Invalid
 	}
 
-	targetEffect := domain.Effect{
-		HPDelta:  -120,
-		Attacker: ctx.Actor,
-		IsDamage: true,
+	ectx := &domain.EffectContext{
+		BaseDamage: -120,
 	}
 
-	actorEffect := domain.Effect{
-		MPDelta: -ctx.Action.MPCost,
-	}
 
 	target := ctx.Battle.SelectEnemy(ctx.Actor, 1)
-	ctx.Actor.ModifyDamage(&targetEffect)
+
+	targetEffect := []domain.Effect{
+		&effect.HpDeltaEffect{
+			DeltaHP: ectx.BaseDamage,
+		},
+		&effect.StateModifyEffect{},
+		&effect.AttackerEffect{
+			Attacker: ctx.Actor,
+			Actor:    target,
+		},
+	}
+
+	actorEffect := []domain.Effect{
+		&effect.MpDeltaEffect{
+			DeltaMP: -ctx.Action.MPCost,
+		},
+	}
+
 	ctx.LogAction(target)
-	ctx.Battle.ApplyEffects(targetEffect, target)
-	ctx.Battle.ApplyEffect(actorEffect, ctx.Actor)
+	ctx.Battle.ApplyEffects(targetEffect, target, ectx)
+	ctx.Battle.ApplyEffect(actorEffect, ctx.Actor, ectx)
 
 	return Handled
 }

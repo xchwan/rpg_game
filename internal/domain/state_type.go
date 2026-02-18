@@ -19,3 +19,10 @@ var stateNames = map[StateType]string{
 func (s StateType) String() string {
 	return stateNames[s]
 }
+
+type StateBehavior interface {
+	BeforeAct(t Actor, b BattleContext)
+	CanAct() bool
+	ModifyDamage(int) int
+	OnOnePunch(t Actor, b BattleContext, ectx *EffectContext)
+}

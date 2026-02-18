@@ -2,6 +2,7 @@ package action
 
 import (
 	"github.com/xchwan/rpg_game/internal/domain"
+	"github.com/xchwan/rpg_game/internal/effect"
 )
 
 type SummonHandler struct{}
@@ -15,13 +16,16 @@ func (h *SummonHandler) Handle(ctx *ActionContext) HandleResult {
 		return Invalid
 	}
 
-	actorEffect := domain.Effect{
-		MPDelta: -ctx.Action.MPCost,
-		Summon:  ctx.Actor,
+	ectx := &domain.EffectContext{}
+
+	actorEffect := []domain.Effect{
+		&effect.SummonEffect{
+			Owner: ctx.Actor,
+		},
 	}
 	target := []domain.Actor{}
 	ctx.LogAction(target)
-	ctx.Battle.ApplyEffect(actorEffect, ctx.Actor)
+	ctx.Battle.ApplyEffect(actorEffect, ctx.Actor, ectx)
 
 	return Handled
 }

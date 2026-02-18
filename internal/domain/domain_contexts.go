@@ -1,6 +1,8 @@
 package domain
 
-import "io"
+import (
+	"io"
+)
 
 type InputSelector interface {
 	TargetSelector(int, int) int
@@ -22,8 +24,9 @@ type Actor interface {
 	GetActions() []ActionType
 	SetState(StateType, int)
 	SetCurse(Actor)
-	ModifyDamage(*Effect)
+	ModifyDamage(int) int
 	GetSelector() InputSelector
+	GetStateBehavior() StateBehavior
 }
 
 type BattleContext interface {
@@ -32,20 +35,22 @@ type BattleContext interface {
 	SelectEnemy(Actor, int) []Actor
 	AllAllies(Actor) []Actor
 	AllEnemies(Actor) []Actor
-	ApplyEffect(Effect, Actor)
-	ApplyEffects(Effect, []Actor)
+	ApplyEffect([]Effect, Actor, *EffectContext)
+	ApplyEffects([]Effect, []Actor, *EffectContext)
+	AddUnit(Actor)
 	PrintActions(Actor)
 	ConsumeInput() int
+	WriteAttackLog([]Actor, Actor, int)
+	CreateUnit(Actor) Actor
 }
 
-type Effect struct {
-	HPDelta  int
-	MPDelta  int
-	State    *State
-	Curse    Actor
-	Summon   Actor
-	Attacker Actor
-	IsDamage bool
+type Effect interface {
+	Apply(actor Actor, ctx BattleContext, e *EffectContext)
+}
+
+type EffectContext struct {
+	BaseDamage  int
+	FinalDamage int
 }
 
 type State struct {

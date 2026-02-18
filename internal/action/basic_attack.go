@@ -2,6 +2,7 @@ package action
 
 import (
 	"github.com/xchwan/rpg_game/internal/domain"
+	"github.com/xchwan/rpg_game/internal/effect"
 )
 
 type BasicAttackHandler struct{}
@@ -16,15 +17,23 @@ func (h *BasicAttackHandler) Handle(ctx *ActionContext) HandleResult {
 		return Invalid
 	}
 
-	targetEffect := domain.Effect{
-		HPDelta:  -ctx.Actor.GetSTR(),
-		Attacker: ctx.Actor,
-		IsDamage: true,
+	ectx := &domain.EffectContext{
+		BaseDamage: -ctx.Actor.GetSTR(),
 	}
-	ctx.Actor.ModifyDamage(&targetEffect)
 
 	target := ctx.Battle.SelectEnemy(ctx.Actor, 1)
+
+	targetEffect := []domain.Effect{
+		&effect.HpDeltaEffect{
+			DeltaHP: ectx.BaseDamage,
+		},
+		&effect.StateModifyEffect{},
+		&effect.AttackerEffect{
+			Attacker: ctx.Actor,
+			Actor:    target,
+		},
+	}
 	ctx.LogAction(target)
-	ctx.Battle.ApplyEffects(targetEffect, target)
+	ctx.Battle.ApplyEffects(targetEffect, target, ectx)
 	return Handled
 }
