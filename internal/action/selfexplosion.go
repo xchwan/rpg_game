@@ -20,7 +20,6 @@ func (h *SelfExplosionHandler) Handle(ctx *ActionContext) HandleResult {
 		HPDelta: -150,
 	}
 
-
 	enemies := ctx.Battle.AllEnemies(ctx.Actor)
 	allies := ctx.Battle.AllAllies(ctx.Actor)
 	target := append(allies, enemies...)
@@ -34,7 +33,6 @@ func (h *SelfExplosionHandler) Handle(ctx *ActionContext) HandleResult {
 		},
 		&effect.AttackerEffect{
 			Attacker: ctx.Actor,
-			Actor:    target,
 		},
 	}
 

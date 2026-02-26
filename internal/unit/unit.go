@@ -61,7 +61,7 @@ func (u *Unit) SetHP(hp int)               { u.HP = hp }
 func (u *Unit) SetMP(mp int)               { u.MP = mp }
 func (u *Unit) GetSTR() int                { return u.STR }
 func (u *Unit) GetDead() bool              { return u.Dead }
-func (u *Unit) MarkDead()                   { u.Dead = true }
+func (u *Unit) MarkDead()                  { u.Dead = true }
 func (u *Unit) GetTroopID() int            { return u.TroopID }
 func (u *Unit) GetState() domain.StateType { return u.State.Type }
 func (u *Unit) GetActions() []domain.ActionType {

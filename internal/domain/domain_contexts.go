@@ -44,7 +44,7 @@ type BattleContext interface {
 	AddUnit(Actor)
 	PrintActions(Actor)
 	ConsumeInput() int
-	WriteAttackLog([]Actor, Actor, int)
+	WriteAttackLog(Actor, Actor, int)
 	CreateUnit(Actor) Actor
 }
 
@@ -53,7 +53,7 @@ type Effect interface {
 }
 
 type EffectContext struct {
-	HPDelta  int
+	HPDelta int
 }
 
 type State struct {

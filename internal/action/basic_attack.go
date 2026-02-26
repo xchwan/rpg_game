@@ -32,7 +32,6 @@ func (h *BasicAttackHandler) Handle(ctx *ActionContext) HandleResult {
 		},
 		&effect.AttackerEffect{
 			Attacker: ctx.Actor,
-			Actor:    target,
 		},
 	}
 	ctx.LogAction(target)

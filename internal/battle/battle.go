@@ -6,10 +6,10 @@ import (
 
 	"github.com/xchwan/rpg_game/internal/action"
 	"github.com/xchwan/rpg_game/internal/domain"
+	"github.com/xchwan/rpg_game/internal/effect"
 	"github.com/xchwan/rpg_game/internal/parser"
 	"github.com/xchwan/rpg_game/internal/state"
 	"github.com/xchwan/rpg_game/internal/unit"
-	"github.com/xchwan/rpg_game/internal/effect"
 )
 
 type Battle struct {
@@ -182,7 +182,6 @@ func (b *Battle) ApplyEffect(effects []domain.Effect, actor domain.Actor, ectx *
 	for _, e := range effects {
 		e.Apply(actor, b, ectx)
 	}
-	//b.HandleDead(actor)
 	if actor.GetHP() <= 0 && !actor.GetDead() {
 		actor.MarkDead()
 		deathEffect := &effect.DeathEffect{}
@@ -246,16 +245,14 @@ func (b *Battle) AddUnit(actor domain.Actor) {
 	}
 }
 
-func (b *Battle) WriteAttackLog(actors []domain.Actor, attacker domain.Actor, hpdelta int) {
-	for _, a := range actors {
-		fmt.Fprintf(
-			b.Out,
-			"[%d]%s 對 [%d]%s 造成 %d 點傷害。\n",
-			attacker.GetTroopID(), attacker.GetName(),
-			a.GetTroopID(), a.GetName(),
-			-hpdelta,
-		)
-	}
+func (b *Battle) WriteAttackLog(actor domain.Actor, attacker domain.Actor, hpdelta int) {
+	fmt.Fprintf(
+		b.Out,
+		"[%d]%s 對 [%d]%s 造成 %d 點傷害。\n",
+		attacker.GetTroopID(), attacker.GetName(),
+		actor.GetTroopID(), actor.GetName(),
+		-hpdelta,
+	)
 }
 
 func (b *Battle) CreateUnit(Actor domain.Actor) domain.Actor {

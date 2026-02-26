@@ -32,7 +32,6 @@ func (h *FireballHandler) Handle(ctx *ActionContext) HandleResult {
 		},
 		&effect.AttackerEffect{
 			Attacker: ctx.Actor,
-			Actor:    target,
 		},
 	}
 	actorEffect := []domain.Effect{

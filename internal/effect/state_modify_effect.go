@@ -4,7 +4,7 @@ import (
 	"github.com/xchwan/rpg_game/internal/domain"
 )
 
-type StateModifyEffect struct{
+type StateModifyEffect struct {
 	Attacker domain.Actor
 }
 

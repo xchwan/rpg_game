@@ -37,7 +37,6 @@ func (h *OnePunchHandler) Handle(ctx *ActionContext) HandleResult {
 		},
 		&effect.AttackerEffect{
 			Attacker: ctx.Actor,
-			Actor:    target,
 		},
 	}
 	//三連擊待處理
