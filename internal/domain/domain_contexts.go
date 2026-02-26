@@ -23,9 +23,6 @@ type Actor interface {
 	GetState() StateType
 	GetActions() []ActionType
 	SetState(StateType, int)
-	GetCurse() []Actor
-	SetCurse(Actor)
-	GetSammon() Actor
 	GetDead() bool
 	MarkDead()
 	ModifyDamage(int) int
@@ -42,10 +39,13 @@ type BattleContext interface {
 	ApplyEffect([]Effect, Actor, *EffectContext)
 	ApplyEffects([]Effect, []Actor, *EffectContext)
 	AddUnit(Actor)
+	AddRelations(*Relation)
 	PrintActions(Actor)
 	ConsumeInput() int
 	WriteAttackLog(Actor, Actor, int)
 	CreateUnit(Actor) Actor
+	FindRelationsByTarget(Actor) []*Relation
+	RemoveRelationsOf(Actor)
 }
 
 type Effect interface {
@@ -60,4 +60,10 @@ type EffectContext struct {
 type State struct {
 	Type   StateType
 	Remain int
+}
+
+type Relation struct {
+	From Actor
+	To   Actor
+	Type RelationType
 }

@@ -7,5 +7,9 @@ type CurseEffect struct {
 }
 
 func (e CurseEffect) Apply(actor domain.Actor, ctx domain.BattleContext, ectx *domain.EffectContext) {
-	actor.SetCurse(e.Curser)
+	ctx.AddRelations(&domain.Relation{
+		From: e.Curser,
+		To:   actor,
+		Type: domain.RelationCurse,
+	})
 }

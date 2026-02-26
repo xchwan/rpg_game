@@ -13,11 +13,12 @@ import (
 )
 
 type Battle struct {
-	Troop1 []*unit.Unit
-	Troop2 []*unit.Unit
-	Out    io.Writer
-	inputs []int
-	cursor int
+	Troop1    []*unit.Unit
+	Troop2    []*unit.Unit
+	Relations []*domain.Relation
+	Out       io.Writer
+	inputs    []int
+	cursor    int
 }
 
 func NewBattle(troop1Cfg, troop2Cfg []parser.UnitConfig, inputs []int, out io.Writer) *Battle {
@@ -35,11 +36,12 @@ func NewBattle(troop1Cfg, troop2Cfg []parser.UnitConfig, inputs []int, out io.Wr
 		out = io.Discard
 	}
 	return &Battle{
-		Troop1: t1,
-		Troop2: t2,
-		inputs: inputs,
-		cursor: 0,
-		Out:    out,
+		Troop1:    t1,
+		Troop2:    t2,
+		Relations: make([]*domain.Relation, 0),
+		inputs:    inputs,
+		cursor:    0,
+		Out:       out,
 	}
 }
 
@@ -256,28 +258,49 @@ func (b *Battle) WriteAttackLog(actor domain.Actor, attacker domain.Actor, hpdel
 }
 
 func (b *Battle) CreateUnit(Actor domain.Actor) domain.Actor {
-	if a, ok := Actor.(*unit.Unit); ok {
-		actions := make([]action.Action, 0, 1)
-		actions = append(actions, action.Action{
-			Type:   domain.BaseAttack,
-			MPCost: action.GetMPCost(domain.BaseAttack),
-		})
-		u := unit.Unit{
-			Name:    "Slime",
-			HP:      100,
-			MP:      0,
-			STR:     50,
-			Dead:    false,
-			Actions: actions,
-			State: state.State{
-				Type:     domain.NormalState,
-				Remain:   0,
-				Behavior: &state.NormalState{},
-			},
-			TroopID: Actor.GetTroopID(),
-			Sammon:  a,
-		}
-		return &u
+	actions := make([]action.Action, 0, 1)
+	actions = append(actions, action.Action{
+		Type:   domain.BaseAttack,
+		MPCost: action.GetMPCost(domain.BaseAttack),
+	})
+	u := unit.Unit{
+		Name:    "Slime",
+		HP:      100,
+		MP:      0,
+		STR:     50,
+		Dead:    false,
+		Actions: actions,
+		State: state.State{
+			Type:     domain.NormalState,
+			Remain:   0,
+			Behavior: &state.NormalState{},
+		},
+		TroopID: Actor.GetTroopID(),
 	}
-	return nil
+	return &u
+}
+
+func (b *Battle) AddRelations(relation *domain.Relation) {
+	b.Relations = append(b.Relations, relation)
+}
+
+func (b *Battle) FindRelationsByTarget(target domain.Actor) []*domain.Relation {
+	result := make([]*domain.Relation, 0, len(b.Relations))
+	for _, r := range b.Relations {
+		if r.To == target {
+			result = append(result, r)
+		}
+	}
+	return result
+}
+
+func (b *Battle) RemoveRelationsOf(actor domain.Actor) {
+	filtered := b.Relations[:0]
+
+	for _, v := range b.Relations {
+		if v.To == actor {
+			filtered = append(filtered, v)
+		}
+	}
+	b.Relations = filtered
 }

@@ -10,16 +10,15 @@ import (
 )
 
 type Unit struct {
-	Name     string
-	HP       int
-	MP       int
-	STR      int
-	Dead     bool
+	Name    string
+	HP      int
+	MP      int
+	STR     int
+	Dead    bool
+	TroopID int
+
 	Actions  []action.Action
 	State    state.State
-	Sammon   *Unit
-	Curse    []*Unit
-	TroopID  int
 	Selector domain.InputSelector
 }
 
@@ -77,32 +76,6 @@ func (u *Unit) SetState(stateType domain.StateType, remain int) {
 		return
 	}
 	u.State = state.State{Type: stateType, Remain: remain, Behavior: behavior}
-}
-
-func (u *Unit) GetCurse() []domain.Actor {
-	result := make([]domain.Actor, len(u.Curse))
-	for i, c := range u.Curse {
-		result[i] = c
-	}
-	return result
-}
-func (u *Unit) SetCurse(curse domain.Actor) {
-	if a, ok := curse.(*Unit); ok {
-		u.Curse = append(u.Curse, a)
-	}
-}
-
-func (u *Unit) GetSammon() domain.Actor {
-	if u.Sammon == nil {
-		return nil
-	}
-	return u.Sammon
-}
-
-func (u *Unit) SetSammon(sammon domain.Actor) {
-	if a, ok := sammon.(*Unit); ok {
-		u.Sammon = a
-	}
 }
 
 func (u *Unit) GetStateBehavior() domain.StateBehavior {
