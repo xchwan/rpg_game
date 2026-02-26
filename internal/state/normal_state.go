@@ -13,6 +13,6 @@ func (s *NormalState) CanAct() bool {
 func (s *NormalState) ModifyDamage(base int) int { return base }
 
 func (s *NormalState) OnOnePunch(t domain.Actor, b domain.BattleContext, ectx *domain.EffectContext) {
-	ectx.BaseDamage = 100
+	ectx.HPDelta = 100
 	t.SetHP(t.GetHP() - 100)
 }

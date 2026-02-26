@@ -14,6 +14,7 @@ type Unit struct {
 	HP       int
 	MP       int
 	STR      int
+	Dead     bool
 	Actions  []action.Action
 	State    state.State
 	Sammon   *Unit
@@ -43,6 +44,7 @@ func NewUnit(cfg parser.UnitConfig, troopID int) *Unit {
 		HP:      cfg.HP,
 		MP:      cfg.MP,
 		STR:     cfg.STR,
+		Dead:    false,
 		Actions: actions,
 		State: state.State{
 			Type:     domain.NormalState,
@@ -58,6 +60,8 @@ func (u *Unit) GetMP() int                 { return u.MP }
 func (u *Unit) SetHP(hp int)               { u.HP = hp }
 func (u *Unit) SetMP(mp int)               { u.MP = mp }
 func (u *Unit) GetSTR() int                { return u.STR }
+func (u *Unit) GetDead() bool              { return u.Dead }
+func (u *Unit) MarkDead()                   { u.Dead = true }
 func (u *Unit) GetTroopID() int            { return u.TroopID }
 func (u *Unit) GetState() domain.StateType { return u.State.Type }
 func (u *Unit) GetActions() []domain.ActionType {
@@ -74,10 +78,25 @@ func (u *Unit) SetState(stateType domain.StateType, remain int) {
 	}
 	u.State = state.State{Type: stateType, Remain: remain, Behavior: behavior}
 }
+
+func (u *Unit) GetCurse() []domain.Actor {
+	result := make([]domain.Actor, len(u.Curse))
+	for i, c := range u.Curse {
+		result[i] = c
+	}
+	return result
+}
 func (u *Unit) SetCurse(curse domain.Actor) {
 	if a, ok := curse.(*Unit); ok {
 		u.Curse = append(u.Curse, a)
 	}
+}
+
+func (u *Unit) GetSammon() domain.Actor {
+	if u.Sammon == nil {
+		return nil
+	}
+	return u.Sammon
 }
 
 func (u *Unit) SetSammon(sammon domain.Actor) {

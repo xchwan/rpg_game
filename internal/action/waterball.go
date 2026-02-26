@@ -17,7 +17,7 @@ func (h *WaterballHandler) Handle(ctx *ActionContext) HandleResult {
 	}
 
 	ectx := &domain.EffectContext{
-		BaseDamage: -120,
+		HPDelta: -120,
 	}
 
 
@@ -25,9 +25,11 @@ func (h *WaterballHandler) Handle(ctx *ActionContext) HandleResult {
 
 	targetEffect := []domain.Effect{
 		&effect.HpDeltaEffect{
-			DeltaHP: ectx.BaseDamage,
+			DeltaHP: ectx.HPDelta,
 		},
-		&effect.StateModifyEffect{},
+		&effect.StateModifyEffect{
+			Attacker: ctx.Actor,
+		},
 		&effect.AttackerEffect{
 			Attacker: ctx.Actor,
 			Actor:    target,

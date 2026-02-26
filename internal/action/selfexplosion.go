@@ -17,7 +17,7 @@ func (h *SelfExplosionHandler) Handle(ctx *ActionContext) HandleResult {
 	}
 
 	ectx := &domain.EffectContext{
-		BaseDamage: -150,
+		HPDelta: -150,
 	}
 
 
@@ -27,9 +27,11 @@ func (h *SelfExplosionHandler) Handle(ctx *ActionContext) HandleResult {
 
 	targetEffect := []domain.Effect{
 		&effect.HpDeltaEffect{
-			DeltaHP: ectx.BaseDamage,
+			DeltaHP: ectx.HPDelta,
 		},
-		&effect.StateModifyEffect{},
+		&effect.StateModifyEffect{
+			Attacker: ctx.Actor,
+		},
 		&effect.AttackerEffect{
 			Attacker: ctx.Actor,
 			Actor:    target,

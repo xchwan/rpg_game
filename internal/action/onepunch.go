@@ -32,7 +32,9 @@ func (h *OnePunchHandler) Handle(ctx *ActionContext) HandleResult {
 		&effect.OnePunchEffect{
 			Targets: target,
 		},
-		&effect.StateModifyEffect{},
+		&effect.StateModifyEffect{
+			Attacker: ctx.Actor,
+		},
 		&effect.AttackerEffect{
 			Attacker: ctx.Actor,
 			Actor:    target,

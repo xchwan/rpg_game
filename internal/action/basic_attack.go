@@ -18,16 +18,18 @@ func (h *BasicAttackHandler) Handle(ctx *ActionContext) HandleResult {
 	}
 
 	ectx := &domain.EffectContext{
-		BaseDamage: -ctx.Actor.GetSTR(),
+		HPDelta: -ctx.Actor.GetSTR(),
 	}
 
 	target := ctx.Battle.SelectEnemy(ctx.Actor, 1)
 
 	targetEffect := []domain.Effect{
 		&effect.HpDeltaEffect{
-			DeltaHP: ectx.BaseDamage,
+			DeltaHP: ectx.HPDelta,
 		},
-		&effect.StateModifyEffect{},
+		&effect.StateModifyEffect{
+			Attacker: ctx.Actor,
+		},
 		&effect.AttackerEffect{
 			Attacker: ctx.Actor,
 			Actor:    target,

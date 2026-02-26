@@ -23,7 +23,11 @@ type Actor interface {
 	GetState() StateType
 	GetActions() []ActionType
 	SetState(StateType, int)
+	GetCurse() []Actor
 	SetCurse(Actor)
+	GetSammon() Actor
+	GetDead() bool
+	MarkDead()
 	ModifyDamage(int) int
 	GetSelector() InputSelector
 	GetStateBehavior() StateBehavior
@@ -49,8 +53,7 @@ type Effect interface {
 }
 
 type EffectContext struct {
-	BaseDamage  int
-	FinalDamage int
+	HPDelta  int
 }
 
 type State struct {

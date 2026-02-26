@@ -9,11 +9,11 @@ type PoisonedState struct{}
 
 func (s *PoisonedState) BeforeAct(a domain.Actor, b domain.BattleContext) {
 	ectx := &domain.EffectContext{
-		BaseDamage: -30,
+		HPDelta: -30,
 	}
 	actorEffect := []domain.Effect{
 		&effect.HpDeltaEffect{
-			DeltaHP: ectx.BaseDamage,
+			DeltaHP: ectx.HPDelta,
 		},
 	}
 

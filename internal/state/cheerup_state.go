@@ -1,6 +1,8 @@
 package state
 
-import "github.com/xchwan/rpg_game/internal/domain"
+import (
+	"github.com/xchwan/rpg_game/internal/domain"
+)
 
 type CheerUpState struct{}
 
@@ -15,7 +17,7 @@ func (s *CheerUpState) ModifyDamage(base int) int {
 }
 
 func (s *CheerUpState) OnOnePunch(t domain.Actor, b domain.BattleContext, ectx *domain.EffectContext) {
-	ectx.BaseDamage = 100
+	ectx.HPDelta = 100
 	t.SetHP(t.GetHP() - 100)
 	t.SetState(domain.NormalState, 0)
 }
