@@ -20,7 +20,8 @@ func (h *FireballHandler) Handle(ctx *ActionContext) HandleResult {
 	target := ctx.Battle.AllEnemies(ctx.Actor)
 
 	ectx := &domain.EffectContext{
-		HPDelta: -50,
+		HPDelta:  -50,
+		Hitcount: 1,
 	}
 
 	targetEffect := []domain.Effect{

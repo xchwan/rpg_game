@@ -22,6 +22,9 @@ func (h *SummonHandler) Handle(ctx *ActionContext) HandleResult {
 		&effect.SummonEffect{
 			Owner: ctx.Actor,
 		},
+		&effect.MpDeltaEffect{
+			DeltaMP: -ctx.Action.MPCost,
+		},
 	}
 	target := []domain.Actor{}
 	ctx.LogAction(target)

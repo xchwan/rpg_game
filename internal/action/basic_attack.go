@@ -18,7 +18,8 @@ func (h *BasicAttackHandler) Handle(ctx *ActionContext) HandleResult {
 	}
 
 	ectx := &domain.EffectContext{
-		HPDelta: -ctx.Actor.GetSTR(),
+		HPDelta:  -ctx.Actor.GetSTR(),
+		Hitcount: 1,
 	}
 
 	target := ctx.Battle.SelectEnemy(ctx.Actor, 1)

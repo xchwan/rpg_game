@@ -53,7 +53,8 @@ type Effect interface {
 }
 
 type EffectContext struct {
-	HPDelta int
+	HPDelta  int
+	Hitcount int
 }
 
 type State struct {

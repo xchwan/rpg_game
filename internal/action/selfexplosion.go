@@ -17,7 +17,8 @@ func (h *SelfExplosionHandler) Handle(ctx *ActionContext) HandleResult {
 	}
 
 	ectx := &domain.EffectContext{
-		HPDelta: -150,
+		HPDelta:  -150,
+		Hitcount: 1,
 	}
 
 	enemies := ctx.Battle.AllEnemies(ctx.Actor)

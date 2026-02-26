@@ -9,5 +9,7 @@ type AttackerEffect struct {
 }
 
 func (e *AttackerEffect) Apply(actor domain.Actor, ctx domain.BattleContext, ectx *domain.EffectContext) {
-	ctx.WriteAttackLog(actor, e.Attacker, ectx.HPDelta)
+	for i := 0; i < ectx.Hitcount; i++ {
+		ctx.WriteAttackLog(actor, e.Attacker, ectx.HPDelta)
+	}
 }

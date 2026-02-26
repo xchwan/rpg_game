@@ -26,7 +26,10 @@ func (s *PoisonedState) CanAct() bool {
 func (s *PoisonedState) ModifyDamage(base int) int { return base }
 
 func (s *PoisonedState) OnOnePunch(t domain.Actor, b domain.BattleContext, ectx *domain.EffectContext) {
+	ectx.Hitcount = 0
 	for i := 0; i < 3 && t.GetHP() > 0; i++ {
-		t.SetHP(t.GetHP() - 80)
+		ectx.HPDelta = -80
+		t.SetHP(t.GetHP() + ectx.HPDelta)
+		ectx.Hitcount++
 	}
 }

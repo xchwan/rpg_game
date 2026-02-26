@@ -17,7 +17,8 @@ func (h *WaterballHandler) Handle(ctx *ActionContext) HandleResult {
 	}
 
 	ectx := &domain.EffectContext{
-		HPDelta: -120,
+		HPDelta:  -120,
+		Hitcount: 1,
 	}
 
 	target := ctx.Battle.SelectEnemy(ctx.Actor, 1)
