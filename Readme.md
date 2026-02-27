@@ -69,12 +69,17 @@ tests/testdata     # .in / .out 測資
 | SelfExplosion | 200 | 除自己外全場 | 造成 150 傷害，自己死亡 |
 | CheerUp | 100 | 3 名友軍 | 鼓舞 3 回合 |
 | Curse | 100 | 1 名敵人 | 施加詛咒關係（目標死亡觸發回血） |
-| OnePunch | 180 | 1 名敵人 | 依目標狀態觸發不同傷害規則 |
+| OnePunch | 180 | 1 名敵人 | 依目標 HP/狀態造成 300、100 或多段 80 傷害 |
 
 ## 🧩 特殊事件規則
 
 - `Summon`：建立召喚關係；召喚物死亡且召喚者存活時，召喚者 +30 HP。
 - `Curse`：被詛咒目標死亡時，存活的施咒者回復等同目標 MP 的 HP。
+- `OnePunch`：
+  - 目標 `HP >= 500`：造成 300 傷害（1 hit）。
+  - 目標狀態為 `Normal`：造成 100 傷害（1 hit）。
+  - 目標狀態為 `Poisoned` 或 `Petrochemical`：最多 3 hit，每 hit 80（目標死亡即停止）。
+  - 目標狀態為 `CheerUp`：造成 100 傷害（1 hit），並移除 `CheerUp`。
 - 死亡事件在效果套用後即時處理。
 
 ## 📝 輸入格式（testdata）

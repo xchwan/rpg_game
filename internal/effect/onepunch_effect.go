@@ -10,7 +10,7 @@ func (e *OnePunchEffect) Apply(actor domain.Actor, ctx domain.BattleContext, ect
 	for _, t := range e.Targets {
 		if t.GetHP() >= 500 {
 			ectx.HPDelta = -300
-			actor.SetHP(actor.GetHP() + ectx.HPDelta)
+			t.SetHP(t.GetHP() + ectx.HPDelta)
 			ectx.Hitcount = 1
 		} else {
 			t.GetStateBehavior().OnOnePunch(actor, ctx, ectx)
