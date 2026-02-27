@@ -27,21 +27,22 @@ func (h *OnePunchHandler) Handle(ctx *ActionContext) HandleResult {
 	ctx.Battle.ApplyEffect(actorEffect, ctx.Actor, ectx)
 
 	target := ctx.Battle.SelectEnemy(ctx.Actor, 1)
-
-	targetEffect := []domain.Effect{
-		&effect.OnePunchEffect{
-			Targets: target,
-		},
-		&effect.StateModifyEffect{
-			Attacker: ctx.Actor,
-		},
-		&effect.AttackerEffect{
-			Attacker: ctx.Actor,
-		},
-	}
-	//三連擊待處理
 	ctx.LogAction(target)
 
-	ctx.Battle.ApplyEffects(targetEffect, target, ectx)
+	targetEffect := []domain.Effect{
+		&effect.StateModifyEffect{Attacker: ctx.Actor},
+		&effect.AttackerEffect{Attacker: ctx.Actor},
+	}
+
+	for _, t := range target {
+		if t.GetHP() >= 500 {
+			ectx.HPDelta = -300
+			t.SetHP(t.GetHP() + ectx.HPDelta)
+			ectx.Hitcount = 1
+		} else {
+			t.GetStateBehavior().OnOnePunch(t, ctx.Battle, ectx)
+		}
+		ctx.Battle.ApplyEffect(targetEffect, t, ectx)
+	}
 	return Handled
 }
