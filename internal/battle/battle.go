@@ -19,6 +19,7 @@ type Battle struct {
 	Out       io.Writer
 	inputs    []int
 	cursor    int
+	inputEOF  bool
 }
 
 func NewBattle(troop1Cfg, troop2Cfg []parser.UnitConfig, inputs []int, out io.Writer) *Battle {
@@ -85,6 +86,10 @@ func (b *Battle) isTroopDead(t []*unit.Unit) bool {
 
 func (b *Battle) ConsumeInput() int {
 	if b.cursor >= len(b.inputs) {
+		if !b.inputEOF {
+			fmt.Fprintln(b.Out, "輸入索引已用完，預設使用 0。")
+			b.inputEOF = true
+		}
 		return 0
 	}
 	v := b.inputs[b.cursor]
