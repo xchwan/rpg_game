@@ -21,7 +21,6 @@ func NewGame(cfg *parser.GameConfig, out io.Writer) *Game {
 	}
 }
 
-// 之後你會換成真正 battle 邏輯
 func (g *Game) Run() {
 	dispatcher := action.NewActionDispatcher(
 		&action.BasicAttackHandler{},

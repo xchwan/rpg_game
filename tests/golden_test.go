@@ -35,7 +35,10 @@ func TestGoldenCases(t *testing.T) {
 			}
 
 			buf := &bytes.Buffer{}
-			cfg := parser.Parse(in)
+			cfg, err := parser.Parse(in)
+			if err != nil {
+				t.Fatal(err)
+			}
 			multiWriter := io.MultiWriter(buf, os.Stdout)
 			game := builder.BuildGame(&cfg, multiWriter)
 			game.Run()

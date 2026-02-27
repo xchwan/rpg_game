@@ -36,3 +36,4 @@ coverage.txt
 # === 臨時檔案 (Temporary) ===
 /tmp/
 /dist/
+.gocache/

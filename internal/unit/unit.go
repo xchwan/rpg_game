@@ -107,6 +107,10 @@ func (u *Unit) UnitAction(b domain.BattleContext, dispatcher *action.ActionDispa
 		fmt.Fprint(b.GetView(), "選擇行動：")
 		b.PrintActions(u)
 		idx := u.Selector.ActionSelector(len(u.Actions))
+		if idx < 0 || idx >= len(u.Actions) {
+			fmt.Fprint(b.GetView(), "你選擇了無效的行動。\n")
+			continue
+		}
 		select_action := u.Actions[idx]
 		ctx := &action.ActionContext{
 			Actor:  u,

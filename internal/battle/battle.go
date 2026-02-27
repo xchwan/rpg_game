@@ -46,7 +46,7 @@ func NewBattle(troop1Cfg, troop2Cfg []parser.UnitConfig, inputs []int, out io.Wr
 }
 
 func (b *Battle) Run(inputs []int, dispatcher *action.ActionDispatcher) {
-	b.SeletorforBattle()
+	b.SetupSelectorsForBattle()
 	battleTroops := b.AllUnits()
 	for {
 		for i := 0; i < len(battleTroops); i++ {
@@ -84,6 +84,9 @@ func (b *Battle) isTroopDead(t []*unit.Unit) bool {
 }
 
 func (b *Battle) ConsumeInput() int {
+	if b.cursor >= len(b.inputs) {
+		return 0
+	}
 	v := b.inputs[b.cursor]
 	b.cursor++
 	return v
@@ -111,6 +114,9 @@ func (b *Battle) SelectEnemy(a domain.Actor, count int) []domain.Actor {
 	res := make([]domain.Actor, 0, count)
 	for i := 0; i < count; i++ {
 		idx := selector.TargetSelector(count, len(enemies))
+		if idx < 0 || idx >= len(enemies) {
+			idx = 0
+		}
 		res = append(res, enemies[idx])
 	}
 	return res
@@ -134,6 +140,9 @@ func (b *Battle) SelectAlly(a domain.Actor, count int) []domain.Actor {
 	res := make([]domain.Actor, 0, count)
 	for i := 0; i < count; i++ {
 		idx := selector.TargetSelector(count, len(allies))
+		if idx < 0 || idx >= len(allies) {
+			idx = 0
+		}
 		res = append(res, allies[idx])
 	}
 	return res
@@ -227,7 +236,7 @@ func (b *Battle) AddSelector(u *unit.Unit) {
 	}
 }
 
-func (b *Battle) SeletorforBattle() {
+func (b *Battle) SetupSelectorsForBattle() {
 	for _, u := range b.Troop1 {
 		b.AddSelector(u)
 	}
@@ -298,7 +307,7 @@ func (b *Battle) RemoveRelationsOf(actor domain.Actor) {
 	filtered := b.Relations[:0]
 
 	for _, v := range b.Relations {
-		if v.To == actor {
+		if v.To != actor && v.From != actor {
 			filtered = append(filtered, v)
 		}
 	}
